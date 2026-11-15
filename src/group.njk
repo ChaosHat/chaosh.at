@@ -30,6 +30,10 @@ eleventyComputed:
   <header class="tag-head group-head">
     <h1>{% if group.hasIcon %}<span class="mico m-{{ group.id }}" aria-hidden="true"></span>{% endif %}{{ group.label }}</h1>
     {% if group.description %}<p class="tag-desc">{{ group.description }}</p>{% endif %}
+    {#- The year pages (2026-11-15), newest first: no nav word, this is the
+        way in. -#}
+    {%- set years = collections.yearPages | selectattr("id", "equalto", group.id) | list | reverse %}
+    {% if years | length %}<p class="tag-index">{% for y in years %}<a href="{{ y.yearPage.url }}">{{ y.yearPage.year }} in {{ group.label }} →</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
   </header>
 
   {#- The group's note (2026-11-13): blurbs/groups/<id>.md, Hat on what the

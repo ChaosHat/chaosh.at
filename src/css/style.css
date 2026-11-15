@@ -3372,3 +3372,79 @@ main:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) {
   .shelf-back, .shelf-card > *, .flip-tab > span { transition: none !important; }
 }
+
+/* ------------------------------------------------- year page (2026-11-15) */
+/* /games/2026/: the timeline of the year's hooked runs, and the year's
+   shelves behind the view switch (year.njk; hookedRuns and yearLayout in
+   eleventy.config.js). Time is linear, 16px a day, so every `top` is plain
+   pixels from the build; x is a lane index this sheet turns into pixels —
+   wide lanes and a title column on a desktop, narrow lanes and covers only
+   on a phone. */
+.year-head { margin-bottom: 1.25rem; }
+.year-views:has(#yv-lines:checked) .year-shelves { display: none; }
+.year-views:not(:has(#yv-lines:checked)) .year-lines { display: none; }
+.year-views:has(#yv-days:checked) .shelf-item { order: var(--o-days); }
+.year-views:has(#yv-words:checked) .shelf-item { order: var(--o-words); }
+.year-note { margin: 0 0 1.25rem; font: 8px/16px var(--pixel); color: var(--muted); }
+.year-shelf-head { margin: 0 0 1rem; font: 400 16px/24px var(--pixel); color: var(--ink); }
+.year-shelf-head span { margin-left: 8px; font-size: 8px; color: var(--muted); }
+.year-grid { margin-bottom: 2.5rem; }
+
+.year-lines { position: relative; max-width: 48rem; margin-inline: auto; }
+.year-pile { margin-bottom: 2rem; }
+.year-pile-head { margin: 0 0 12px; font: 8px/16px var(--pixel); color: var(--muted); }
+.year-pile-head b { margin-right: 10px; font: 400 16px/16px var(--pixel); color: var(--ink); }
+.year-pile-row { margin: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.year-pile-row a { display: block; width: 50px; }
+.year-pile-row img, .year-pile-row .sky { display: block; width: 50px; height: 75px; object-fit: cover; border: 2px solid var(--frame); box-shadow: 0 0 0 2px var(--ring); }
+.year-pile-row a:is(:hover, :focus-visible) img { border-color: var(--accent); }
+/* The months, as a bar where the rail has no gutter to sit in. */
+.year-jump { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 1.25rem; padding: 8px 0; border-block: 1px solid var(--edge); position: sticky; top: 0; z-index: 6; background: var(--night); }
+.year-jump a { font: 8px/16px var(--pixel); color: var(--muted); text-decoration: none; padding: 3px 8px; border: 1px solid var(--edge); }
+.year-jump a:is(:hover, :focus-visible) { color: var(--accent); border-color: var(--accent); }
+@media (min-width: 85rem) { .year-jump { display: none; } }
+
+.yl { position: relative; --ax: 56px; --lw: 72px; --cw: 50px; --ch: 75px; --mw: 30px; --mh: 45px; }
+.yl-m { position: absolute; left: 0; right: 0; border-top: 1px dashed color-mix(in srgb, var(--edge) 80%, transparent); scroll-margin-top: 3.5rem; }
+.yl-m span { position: absolute; top: 6px; left: 0; font: 16px/16px var(--pixel); color: var(--ink); }
+.yl-w { position: absolute; left: 0; width: 40px; font: 8px/8px var(--pixel); color: var(--muted); transform: translateY(-50%); }
+.yl-w::after { content: ""; position: absolute; left: 26px; top: 50%; width: 8px; border-top: 1px solid var(--edge); }
+.yl-now { position: absolute; left: 0; right: 0; border-top: 2px solid color-mix(in srgb, var(--accent) 50%, transparent); }
+.yl-now span { position: absolute; right: 0; top: 5px; font: 8px/8px var(--pixel); color: var(--accent); }
+.yl [data-s] { --lc: oklch(0.8 0.13 var(--h)); transition: opacity 0.12s; }
+.yl-ln, .yl-cv, .yl-st { position: absolute; left: calc(var(--ax) + (var(--lane) + 0.5) * var(--lw)); }
+.yl-ln { width: 4px; margin-left: -2px; background: color-mix(in srgb, var(--lc) 50%, var(--night)); }
+.yl-ln i { position: absolute; left: -2px; width: 8px; height: 16px; background: color-mix(in srgb, var(--lc) calc(55% + var(--w) * 45%), var(--night)); box-shadow: 0 0 4px -1px var(--lc); }
+.yl-ln::before { content: ""; position: absolute; inset: 0 -8px; }
+.yl-cv { width: var(--cw); height: var(--ch); margin-left: calc(var(--cw) / -2); z-index: 2; border: 2px solid var(--lc); box-shadow: 0 0 0 2px var(--ring); background: var(--deep); }
+.yl-cv.is-mini { width: var(--mw); height: var(--mh); margin-left: calc(var(--mw) / -2); }
+.yl-cv img, .yl-cv .sky { display: block; width: 100%; height: 100%; object-fit: cover; }
+.yl-st { width: 20px; height: 20px; margin: -10px 0 0 -10px; z-index: 3; display: grid; place-items: center; background: var(--night); border: 2px solid var(--lc); box-shadow: 0 0 0 2px var(--ring); cursor: default; }
+.yl-st::before { content: ""; width: 12px; height: 12px; background: var(--c); -webkit-mask: var(--ico) center / 12px 12px no-repeat; mask: var(--ico) center / 12px 12px no-repeat; }
+.yl-st:focus-visible, .yl-cv:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.yl-tt { position: absolute; left: calc(var(--ax) + var(--lanes) * var(--lw) + 22px); display: flex; gap: 9px; align-items: flex-start; white-space: nowrap; font: 18px/21px var(--prose); color: var(--ink); text-decoration: none; }
+.yl-tt i { flex: none; width: 8px; height: 8px; margin-top: 7px; background: var(--lc); }
+.yl-tt small { display: block; margin-top: 3px; font: 8px/8px var(--pixel); color: var(--muted); }
+.yl-tt:is(:hover, :focus-visible) { color: var(--lc); }
+.yl-rp { margin-left: 8px; padding: 2px 3px; font: 400 8px/8px var(--pixel); color: var(--night); background: var(--st-active); vertical-align: 4px; }
+/* A cover's or a stop's card: beside it on hover or focus. */
+.yl-pop { display: none; position: absolute; left: calc(100% + 12px); top: -2px; z-index: 20; width: 220px; padding: 10px 12px; flex-direction: column; gap: 7px; background: var(--fill); border: 2px solid var(--lc); box-shadow: 0 0 0 2px var(--ring); font: 8px/12px var(--pixel); color: var(--muted); text-align: left; white-space: normal; }
+.yl-pop-t { font: 15px/19px var(--prose); color: var(--ink); }
+.yl-pop-ev { font: 16px/16px var(--pixel); color: var(--c); }
+.yl-pop-n { display: flex; gap: 14px; flex-wrap: wrap; }
+.yl-pop-n span { display: flex; flex-direction: column; gap: 4px; }
+.yl-pop-n b { font: 400 16px/16px var(--pixel); color: var(--ink); }
+.yl-pop .this-year { color: var(--accent); }
+.yl-pop .this-year::after { content: " ✦"; }
+.yl-pop-go { display: none; color: var(--accent); }
+.yl:not(.is-touch) :is(.yl-cv, .yl-st):is(:hover, :focus-visible) { z-index: 21; }
+.yl:not(.is-touch) :is(.yl-cv, .yl-st):is(:hover, :focus-visible) > .yl-pop,
+.yl .is-open > .yl-pop { display: flex; }
+.yl.is-touch .yl-pop { position: fixed; left: 12px; right: 12px; bottom: 12px; top: auto; width: auto; }
+.yl.is-touch .yl-cv .yl-pop-go { display: block; }
+/* A phone: narrower lanes sized to the screen, no title column — the covers
+   say which game, and a tap gives its title and numbers. */
+@media (max-width: 47.99rem) {
+  .yl { --ax: 38px; --lw: min(58px, calc((100% - var(--ax)) / var(--lanes))); --cw: 40px; --ch: 60px; }
+  .yl-tt { display: none; }
+}

@@ -1,0 +1,164 @@
+---
+layout: base.njk
+wide: true
+pagination:
+  data: collections.yearPages
+  size: 1
+  alias: group
+  addAllPagesToCollections: false
+permalink: "{{ group.yearPage.url }}"
+eleventyComputed:
+  title: "{{ group.yearPage.year }} in {{ group.label }}"
+  description: "Every game I wrote about in {{ group.yearPage.year }}: a timeline of the ones that hooked me, and a shelf of them all."
+---
+{#- The year page (2026-11-15): /games/2026/. The timeline leads, because it
+    is the thing only this page has (a shelf-first year page looks like any
+    shelf); the shelves are a switch away, at the top, not under it. Data:
+    the yearPages collection (hookedRuns, yearLayout in eleventy.config.js).
+
+    The switch is the shelf's no-script radio sort, here choosing a layout as
+    well as an order: `lines` shows the timeline, the other three the two
+    shelves (first plays, replays) down the ladder, by days or by words. -#}
+{%- from "card-back.njk" import back %}
+{%- set yp = group.yearPage %}
+{%- set L = yp.lines %}
+<header class="tag-head year-head">
+  <h1>{{ yp.year }} in {{ group.label }}</h1>
+  <p class="tag-desc">{% if yp.current %}{{ yp.count }} games so far, {% else %}{{ yp.count }} games, {% endif %}{{ yp.firsts | length }} first play{% if yp.firsts | length != 1 %}s{% endif %}{% if yp.replays | length %} and {{ yp.replays | length }} replay{% if yp.replays | length != 1 %}s{% endif %}{% endif %}.</p>
+</header>
+
+<div class="year-views">
+<fieldset class="shelf-sort year-sort">
+  <legend>view</legend>
+  <input type="radio" name="year-view" id="yv-lines" checked>
+  <label for="yv-lines">timeline</label>
+  <input type="radio" name="year-view" id="yv-rating">
+  <label for="yv-rating">by rating</label>
+  <input type="radio" name="year-view" id="yv-days">
+  <label for="yv-days">by days</label>
+  <input type="radio" name="year-view" id="yv-words">
+  <label for="yv-words">by words</label>
+</fieldset>
+
+{#- ---------------------------------------------------------- the timeline -#}
+<section class="year-lines" aria-label="Timeline">
+{% if yp.pile | length %}
+<div class="year-pile">
+  <p class="year-pile-head"><b>earlier in {{ yp.year }}</b> before the blog</p>
+  <p class="year-pile-row">{% for s in yp.pile %}<a href="/s/{{ s.slug }}/" title="{{ s.title }}">{% if s.coverUrl %}<img src="{{ s.coverUrl }}" alt="{{ s.title }}" loading="lazy" decoding="async">{% else %}<span class="sky" style="background-image:url({{ s.skyUrl }})"></span>{% endif %}</a>{% endfor %}</p>
+</div>
+{% endif %}
+{% if L %}
+{#- Skippable: the months as the rail on wide screens, a bar on narrow ones
+    (the subject page's "on this page"). -#}
+<nav class="rail" aria-label="On this page"><div class="rail-inner">
+  {% for m in L.months %}<div class="rail-day"><a class="rail-row rail-row-day" href="#{{ m.id }}"><span class="rail-label">{{ m.label }}</span><span class="rail-tick"></span></a></div>{% endfor %}
+</div></nav>
+{% include "rail-script.njk" %}
+<p class="year-jump">{% for m in L.months %}<a href="#{{ m.id }}">{{ m.label }}</a>{% endfor %}</p>
+
+{#- Point at any piece of a game and the rest of the page steps back: one
+    rule a game, so it needs no script. -#}
+<style>{% for g in L.games %}.yl:has([data-s="{{ g.slug }}"]:is(:hover,:focus-visible)) [data-s]:not([data-s="{{ g.slug }}"]){opacity:.16}
+{% endfor %}</style>
+<div class="yl" style="--lanes:{{ L.lanes }};height:{{ L.height }}px">
+  {% for m in L.months %}
+  <div class="yl-m" id="{{ m.id }}" style="top:{{ m.y }}px"><span>{{ m.label }}</span></div>
+  {% for w in m.weeks %}<div class="yl-w" style="top:{{ w.y }}px">{{ w.day }}</div>{% endfor %}
+  {% endfor %}
+  {% if L.todayLabel %}<div class="yl-now" style="top:{{ L.endY }}px"><span>so far · {{ L.todayLabel }}</span></div>{% endif %}
+
+  {#- A run: a dim line its whole length, a bright cell on each day written
+      (the weeks grid's word scale), and its cover over its first days. A
+      game that comes back resumes under a small cover. -#}
+  {% for s in L.segs %}
+  <div class="yl-ln" data-s="{{ s.slug }}" style="--lane:{{ s.lane }};--h:{{ s.hue }};top:{{ s.y }}px;height:{{ s.h }}px">{% for c in s.cells %}<i style="top:{{ c.y }}px;--w:{{ c.w }}" title="{{ c.title }}"></i>{% endfor %}</div>
+  <a class="yl-cv{% if not s.first %} is-mini{% endif %}" href="/s/{{ s.slug }}/" data-s="{{ s.slug }}" style="--lane:{{ s.lane }};--h:{{ s.hue }};top:{{ s.y }}px">
+    {%- if s.game.coverUrl %}<img src="{{ s.game.coverUrl }}" alt="{{ s.game.title }}{% if not s.first %} (back on){% endif %}" loading="lazy" decoding="async">{% else %}<span class="sky" style="background-image:url({{ s.game.skyUrl }})"></span>{% endif %}
+    <span class="yl-pop">
+      <span class="yl-pop-t">{{ s.game.title }}</span>
+      <span>{% if s.game.replay %}replay · {% endif %}{{ s.game.runText }}</span>
+      <span class="yl-pop-n"><span><b>{{ s.game.stats.days }}</b>days</span><span><b>{{ s.game.stats.words | num }}</b>words</span><span><b>{{ s.game.stats.pics or "–" }}</b>pics</span><span><b>{{ s.game.stats.essays or "–" }}</b>essays</span></span>
+      {%- if s.game.released %}<span>released <span{% if s.game.released == yp.year %} class="this-year"{% endif %}>{{ s.game.released }}</span></span>{% endif %}
+      <span class="yl-pop-go">tap again to open its page</span>
+    </span>
+  </a>
+  {% endfor %}
+
+  {#- How a run ended, in the status's own badge colours. -#}
+  {% for st in L.stops %}
+  <span class="yl-st b-{{ st.cls }}" tabindex="0" data-s="{{ st.slug }}" style="--lane:{{ st.lane }};--h:{{ st.hue }};top:{{ st.y }}px" aria-label="{{ st.word }}, {{ st.game.title }}, {{ st.when }}">
+    <span class="yl-pop"><span class="yl-pop-ev">{{ st.word }}</span><span>{{ st.when }}</span><span class="yl-pop-t">{{ st.game.title }}</span></span>
+  </span>
+  {% endfor %}
+
+  {% for t in L.titles %}
+  <a class="yl-tt" href="/s/{{ t.slug }}/" data-s="{{ t.slug }}" style="--h:{{ t.hue }};top:{{ t.y }}px"><i></i><span>{{ t.game.title }}{% if t.game.replay %}<b class="yl-rp">replay</b>{% endif %}<small>{{ t.game.runText }}</small></span></a>
+  {% endfor %}
+</div>
+{#- On a phone there is no hover and no title column: the first tap on a
+    cover opens its card, the second follows the link. -#}
+<script>
+  (() => {
+    const yl = document.querySelector(".yl");
+    if (!yl || matchMedia("(hover: hover)").matches) return;
+    yl.classList.add("is-touch");
+    document.addEventListener("click", (e) => {
+      const cv = e.target.closest(".yl-cv, .yl-st");
+      const open = yl.querySelector(".is-open");
+      if (open && open !== cv) open.classList.remove("is-open");
+      if (!cv) return;
+      if (cv.classList.contains("is-open")) { if (!cv.matches("a")) cv.classList.remove("is-open"); return; }
+      e.preventDefault();
+      cv.classList.add("is-open");
+    });
+  })();
+</script>
+{% else %}
+<p class="empty">Nothing on the timeline yet.</p>
+{% endif %}
+</section>
+
+{#- ----------------------------------------------------------- the shelves -#}
+<section class="year-shelves" aria-label="Shelves">
+<p class="year-note">card stats represent this year only</p>
+{% for shelf in [{ label: "First plays", items: yp.firsts }, { label: "Replays", items: yp.replays }] %}
+{% if shelf.items | length %}
+<h2 class="year-shelf-head">{{ shelf.label }} <span>{{ shelf.items | length }}</span></h2>
+<ul class="shelf-grid shelf-{{ group.id }} year-grid">
+  {% for item in shelf.items %}
+  <li class="shelf-item has-back st-{{ item.status }}{% if item.canon %} is-canon{% elif item.rating and item.rating.slug == "favorite" %} is-favorite{% endif %}" style="--o-days:{{ item.oDays }};--o-words:{{ item.oWords }}">
+    <a href="/s/{{ item.slug }}/">
+      <span class="shelf-card">
+        <span class="shelf-art">
+          {% if item.coverUrl %}<img class="shelf-cover{% if item.coverBox %} is-box{% endif %}" src="{{ item.coverUrl }}" alt="{{ item.title }} cover art" loading="lazy" decoding="async">
+          {% else %}<span class="sky" style="background-image:url({{ item.skyUrl }})" aria-hidden="true"></span>{% endif %}
+        </span>
+        <span class="cell badge b-{{ item.status }}">{{ item.status | statusWord(item.group) }}</span>
+        {% if item.canon %}<span class="cell rating badge-g b-canon">canon</span>
+        {% elif item.rating %}<span class="cell rating r-{{ item.rating.slug }}{% if item.rating.partial %} partial{% endif %}">{{ item.rating.title }}</span>
+        {% else %}<span class="cell rating r-pending">pending</span>{% endif %}
+        {{ back(item.title, item.stats, item.grid, item.released, yp.year) }}
+      </span>
+      <span class="shelf-caption">{{ item.title }}</span>
+    </a>
+    <button type="button" class="flip-tab" aria-pressed="false" hidden><span>flip</span><span class="sr-only"> {{ item.title }}'s stats</span></button>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endfor %}
+<script>
+  (() => {
+    const root = document.querySelector(".year-shelves");
+    if (!root) return;
+    for (const b of root.querySelectorAll(".flip-tab")) b.hidden = false;
+    root.addEventListener("click", (e) => {
+      const b = e.target.closest(".flip-tab");
+      if (!b) return;
+      b.setAttribute("aria-pressed", b.closest(".shelf-item").classList.toggle("flipped"));
+    });
+  })();
+</script>
+</section>
+</div>

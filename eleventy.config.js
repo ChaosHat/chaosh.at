@@ -658,6 +658,119 @@ export const subjectStream = (fragments, log = [], { replays = [], rating = null
 const PIC_RE = /!\[\[[^\]|]+\.(?:png|jpe?g|webp|gif|avif)(?:\|[^\]]*)?\]\]|!\[[^\]]*\]\([^)]+\)/gi;
 export const countPics = (text) => (String(text ?? "").match(PIC_RE) ?? []).length;
 
+// ---------------------------------------------------------------- year page
+// The year page's timeline (2026-11-15). Which of a game's writing goes on
+// it is a judgement the STATUS carries (Hat, 2026-11-14: no rule over the
+// writing alone draws the circle where "would I mention it describing my
+// year?" does): `active` means hooked, and a run is on the timeline if the
+// game was active at some point during it.
+//   run      writing days with silences of at most YEAR_GAP days between
+//            them (a weekend, a busy stretch), so flipping to active on day
+//            three pulls in days one and two; nothing is backdated.
+//   active   read from the status log: from each `→ active` to the next
+//            `active →`. A subject whose first entry is `active → x` was
+//            registered already active; one with no status entries is
+//            active throughout if it is active now.
+//   opt-out  `timeline: false` on a log entry takes the active stretch that
+//            entry opens or closes off the timeline: Hat's year-end "nah,
+//            not this one", per run, so a 2028 replay still shows.
+//   a run of fewer than YEAR_MIN_RUN days is not drawn.
+// `days`: sorted day keys; `log`: that subject's entries, oldest first.
+// -> [{ a, b, days: [key] }]
+export const YEAR_GAP = 3;
+export const YEAR_MIN_RUN = 2;
+export const YEAR_PX = 16; // a day's height on the timeline
+export const hookedRuns = (days, log = [], { status = null, gap = YEAR_GAP, min = YEAR_MIN_RUN } = {}) => {
+  if (!days.length) return [];
+  const runs = [];
+  let cur = [days[0]];
+  for (const k of days.slice(1)) {
+    if ((dayOf(k) - dayOf(cur.at(-1))) / DAY_MS <= gap + 1) cur.push(k);
+    else { runs.push(cur); cur = [k]; }
+  }
+  runs.push(cur);
+  const keyOf = (d) => (d instanceof Date ? dayKey(d) : String(d).slice(0, 10));
+  const moves = log.filter((e) => Array.isArray(e?.status) && e.status.length === 2)
+    .map((e) => ({ k: keyOf(e.date), from: e.status[0], to: e.status[1], off: e.timeline === false }));
+  const active = [];
+  let open = null;
+  if (moves.length) {
+    if (moves[0].from === "active") open = { a: "0000", off: false };
+    for (const m of moves) {
+      if (m.to === "active" && !open) open = { a: m.k, off: m.off };
+      else if (m.from === "active" && m.to !== "active" && open) {
+        active.push({ a: open.a, b: m.k, off: open.off || m.off });
+        open = null;
+      }
+    }
+    if (open) active.push({ a: open.a, b: "9999", off: open.off });
+  } else if (status === "active") active.push({ a: "0000", b: "9999", off: false });
+  return runs
+    .filter((r) => r.length >= min && active.some((i) => !i.off && i.a <= r.at(-1) && i.b >= r[0]))
+    .map((r) => ({ a: r[0], b: r.at(-1), days: r }));
+};
+
+// Where everything on the timeline sits. Time is linear, YEAR_PX a day, so
+// every y is plain pixels; x is a lane index the stylesheet turns into
+// pixels (wide lanes and a title column on a desktop, narrow lanes and
+// covers only on a phone). A cover sits ON the first days of its own line,
+// so it only costs room when a run is shorter than the cover; lanes are
+// reused as soon as a run, its cover and its stops are clear. Sized for the
+// desktop cover (the taller), so the phone never collides either.
+// `games`: [{ slug, runs: [{ a, b, days, replay }], stops: [{ k, ... }],
+// wordsByDay }] — runs already clipped to the year. `from`/`to`: day keys,
+// the first and last day drawn. -> { lanes, height, months, segs, stops,
+// titles, order } with `order` the slugs in start order (their hues).
+const YEAR_COVER = 75;
+const YEAR_MINI = 45;
+const YEAR_TITLE = 42; // a title block's height in its column
+const monthShort = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", month: "short" });
+export const yearLayout = (games, { from, to, px = YEAR_PX } = {}) => {
+  const t0 = dayOf(from);
+  const y = (k) => Math.round(((dayOf(k) - t0) / DAY_MS) * px);
+  const segs = games.flatMap((g) => g.runs.map((r, i) => ({ slug: g.slug, a: r.a, b: r.b, first: i === 0,
+    replay: r.replay === true, days: r.days, words: g.wordsByDay, stops: [] })))
+    .sort((p, q) => (p.a < q.a ? -1 : p.a > q.a ? 1 : 0));
+  for (const g of games) for (const st of g.stops ?? []) {
+    const seg = segs.filter((s) => s.slug === g.slug && s.a <= st.k).at(-1);
+    if (seg) seg.stops.push(st);
+  }
+  const laneEnd = [];
+  for (const s of segs) {
+    s.y = y(s.a);
+    s.h = y(s.b) + px - s.y;
+    s.stopY = Math.max(y(s.b) + px / 2, s.y + (s.first ? YEAR_COVER : YEAR_MINI) + 16);
+    const top = s.y - 8;
+    const bottom = Math.max(s.y + s.h, s.stops.length ? s.stopY + 14 + 24 * (s.stops.length - 1)
+      : s.y + (s.first ? YEAR_COVER : YEAR_MINI) + 6);
+    let lane = laneEnd.findIndex((b) => b <= top);
+    if (lane === -1) { lane = laneEnd.length; laneEnd.push(0); }
+    laneEnd[lane] = bottom;
+    s.lane = lane;
+    s.cells = s.days.map((k) => ({ y: y(k) - s.y, w: (0.35 + (0.65 * (rayHeight(s.words[k] ?? 0) - 6)) / 22).toFixed(2),
+      title: `${k} · ${s.words[k] ?? 0} words` }));
+  }
+  const stops = segs.flatMap((s) => s.stops.map((st, i) => ({ ...st, slug: s.slug, lane: s.lane, y: s.stopY + 24 * i })));
+  // Titles down the right at their start date, slid down where starts crowd.
+  let free = 0;
+  const titles = segs.filter((s) => s.first).map((s) => {
+    const ty = Math.max(s.y - 2, free);
+    free = ty + YEAR_TITLE;
+    return { slug: s.slug, y: ty };
+  });
+  const months = [];
+  const end = dayOf(to);
+  for (let m = new Date(t0); m.getTime() <= end; m = new Date(Date.UTC(m.getUTCFullYear(), m.getUTCMonth() + 1, 1))) {
+    const key = dayKey(m);
+    months.push({ id: `m-${key.slice(0, 7)}`, label: monthShort.format(m).toLowerCase(), y: y(key),
+      weeks: [8, 15, 22].map((d) => `${key.slice(0, 8)}${String(d).padStart(2, "0")}`)
+        .filter((k) => dayOf(k) <= end).map((k) => ({ day: +k.slice(8), y: y(k) })) });
+  }
+  const order = [...new Set(segs.map((s) => s.slug))];
+  return { lanes: laneEnd.length, height: Math.max(y(to) + px + 40, free + 10, ...laneEnd.map((b) => b + 10)),
+    months, segs, stops, titles, order, endY: y(to) + px };
+};
+
 // `entries`: [{ date, words }] — several on one day sum.
 export const foldStrip = (entries, { tail = false, through = lastShippable() } = {}) => {
   const words = new Map();
@@ -1304,6 +1417,119 @@ export default function (eleventyConfig) {
     .filter((g) => g.essays.length));
   eleventyConfig.addCollection("groupLogPages", (api) => buildGroupPages(api)
     .filter((g) => g.log.length));
+
+  // The year page (2026-11-15): /games/2026/. Every game with a ## that year
+  // is on its shelves (first plays and replays, year-scoped card backs); the
+  // timeline draws the hooked runs (hookedRuns, yearLayout). Games only for
+  // now: the code is group-scoped so /movies/2026/ can fall out later, but
+  // another group's statuses mean other things and want their own look.
+  const buildYearPages = (api) => {
+    const logBySlug = new Map();
+    for (const e of Array.isArray(statusLog) ? statusLog : []) {
+      if (!e || typeof e !== "object" || !e.slug || !e.date) continue;
+      const s = String(e.slug);
+      if (!logBySlug.has(s)) logBySlug.set(s, []);
+      logBySlug.get(s).push(e);
+    }
+    const keyOf = (d) => (d instanceof Date ? dayKey(d) : String(d).slice(0, 10));
+    for (const list of logBySlug.values()) list.sort((a, b) => (keyOf(a.date) < keyOf(b.date) ? -1 : keyOf(a.date) > keyOf(b.date) ? 1 : 0));
+    const today = dayKey(lastShippable());
+    const STOP = { shelved: "shelved", completed: "cleared", incomplete: "set down" };
+    return buildGroupPages(api).filter((g) => g.id === DEFAULT_GROUP && g.hasShelf).flatMap((g) => {
+      const years = [...new Set(g.subjects.flatMap((s) => s.fragments.map((f) => f.date.getUTCFullYear())))].sort();
+      return years.map((year) => {
+        const from = new Date(Date.UTC(year, 0, 1));
+        const to = new Date(Date.UTC(year + 1, 0, 1));
+        const yFrom = dayKey(from);
+        const yTo = dayKey(new Date(to - DAY_MS));
+        const cards = [];
+        const games = [];
+        for (const s of g.subjects) {
+          if (!s.fragments.some((f) => f.date >= from && f.date < to)) continue;
+          const replays = (s.replays ?? []).map(String);
+          const whole = replays.includes(String(year));
+          const split = replays.find((r) => /^\d{4}-\d{2}-\d{2}$/.test(r) && r.startsWith(`${year}-`)) ?? null;
+          // The shelves: one card a game, or two when a replay starts mid-year.
+          const parts = split
+            ? [{ from, to: new Date(dayOf(split)), side: whole ? "replay" : "first" }, { from: new Date(dayOf(split)), to, side: "replay" }]
+            : [{ from, to, side: whole ? "replay" : "first" }];
+          for (const part of parts) {
+            const stats = subjectStats(s.fragments, s.essays, part);
+            if (!stats.days) continue;
+            cards.push({ ...s, side: part.side, stats, grid: weeksGrid(stats) });
+          }
+          // The timeline: runs over all the writing, then the year's slice.
+          const all = subjectStats(s.fragments);
+          const log = logBySlug.get(s.slug) ?? [];
+          const runsAll = hookedRuns(Object.keys(all.wordsByDay).sort(), log, { status: s.status });
+          const stopsAll = log.filter((e) => Array.isArray(e.status) && STOP[e.status[1]])
+            .map((e) => ({ k: keyOf(e.date), cls: String(e.status[1]), word: STOP[e.status[1]] }));
+          // A game the log never saw finish (registered already cleared).
+          if (!stopsAll.length && runsAll.length && STOP[s.status]) stopsAll.push({ k: runsAll.at(-1).b, cls: s.status, word: STOP[s.status] });
+          const runs = [];
+          const stops = [];
+          for (const [i, r] of runsAll.entries()) {
+            if (r.b < yFrom || r.a > yTo) continue;
+            const a = r.a < yFrom ? yFrom : r.a;
+            const b = r.b > yTo ? yTo : r.b;
+            runs.push({ a, b, days: r.days.filter((k) => k >= a && k <= b), replay: whole || (split != null && a >= split) });
+            // This run's stops: logged on or after its start and before the next run's.
+            const next = runsAll[i + 1]?.a ?? "9999";
+            for (const st of stopsAll) {
+              if (st.k < r.a || st.k >= next || r.b > yTo) continue;
+              stops.push({ ...st, k: a, at: st.k > b ? b : st.k, logged: st.k > b ? st.k : null });
+            }
+          }
+          if (!runs.length) continue;
+          const yearStats = subjectStats(s.fragments, s.essays, { from, to });
+          games.push({ slug: s.slug, title: s.title, coverUrl: s.coverUrl, skyUrl: s.skyUrl, released: s.released ?? null,
+            replay: runs[0].replay, runs, stops, wordsByDay: all.wordsByDay, stats: yearStats,
+            runText: runs.map((r) => runText(new Date(dayOf(r.a)), new Date(dayOf(r.b)))).join(", ") });
+        }
+        const current = today >= yFrom && today <= yTo;
+        const first = games.reduce((a, x) => (x.runs[0].a < a ? x.runs[0].a : a), "9999");
+        const lineFrom = games.length ? `${first.slice(0, 8)}01` : yFrom;
+        const lineTo = current ? today : yTo;
+        const layout = games.length ? yearLayout(games, { from: lineFrom, to: lineTo }) : null;
+        // Hues a golden angle apart in start order: neighbours never share a family.
+        const hue = new Map((layout?.order ?? []).map((slug, i) => [slug, Math.round((40 + i * 137.508) % 360)]));
+        const bySlug = new Map(games.map((x) => [x.slug, x]));
+        const shortOf = (k) => runText(new Date(dayOf(k)), new Date(dayOf(k)));
+        // Ranks for the shelves' no-script sort (see shelfRanks): DOM order is
+        // the ladder, the other axes ride on `order`.
+        const rungOf = (c) => (c.canon ? -1 : c.rating?.rank ?? 99) + (c.rating?.partial ? 0.5 : 0);
+        const byTitle = (a, b) => String(a.title).localeCompare(String(b.title));
+        const shelf = (side) => {
+          const list = cards.filter((c) => c.side === side).sort((a, b) => rungOf(a) - rungOf(b) || byTitle(a, b));
+          const rank = (cmp) => new Map(list.slice().sort(cmp).map((c, i) => [c, i]));
+          const days = rank((a, b) => b.stats.days - a.stats.days || b.stats.words - a.stats.words);
+          const words = rank((a, b) => b.stats.words - a.stats.words);
+          return list.map((c) => ({ ...c, oDays: days.get(c), oWords: words.get(c) }));
+        };
+        // Earlier that year, before there was writing to draw: first_played
+        // says the year, and nothing was written about it then.
+        const written = new Set(cards.map((c) => c.slug));
+        const pile = g.subjects.filter((s) => Number(s.first_played) === year && !written.has(s.slug))
+          .sort(byTitle);
+        // Shaped as its group plus `yearPage`, so the nav (base.njk reads
+        // `group.id`) opens the right tab.
+        return { ...g, yearPage: {
+          year, url: `/${g.id}/${year}/`, current,
+          firsts: shelf("first"), replays: shelf("replay"), count: written.size, pile,
+          lines: layout && {
+            ...layout,
+            games: layout.order.map((slug) => ({ ...bySlug.get(slug), hue: hue.get(slug) })),
+            segs: layout.segs.map((s) => ({ ...s, hue: hue.get(s.slug), game: bySlug.get(s.slug) })),
+            stops: layout.stops.map((st) => ({ ...st, hue: hue.get(st.slug), game: bySlug.get(st.slug),
+              when: st.logged ? `last played ${shortOf(st.at)} · marked ${shortOf(st.logged)}` : shortOf(st.at) })),
+            titles: layout.titles.map((t) => ({ ...t, hue: hue.get(t.slug), game: bySlug.get(t.slug) })),
+            todayLabel: current ? shortOf(today) : null,
+          },
+        } };
+      });
+    });
+  };
+  eleventyConfig.addCollection("yearPages", buildYearPages);
 
   // A subject's cards: every card in its group naming it as `subject:`.
   eleventyConfig.addFilter("cardsFor", (subject, groupPages) =>
