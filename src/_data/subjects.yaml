@@ -1683,6 +1683,14 @@ forgetting-sarah-marshall:
   status: completed
   aliases:
     - forgetting sarah marshall
+hexed:
+  title: Hexed
+  category:
+    - movies
+  status: completed
+  rating: liked
+  aliases:
+    - hexed
 hot-rod:
   title: Hot Rod
   category:
