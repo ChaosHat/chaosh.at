@@ -1017,7 +1017,13 @@ export default function (eleventyConfig) {
   // the flag belongs to this view, not to the subject.
   eleventyConfig.addFilter("nowPlaying", (subjects) => {
     const order = [...TABS, ...LIVE.filter((g) => !g.tabbed)];
-    const since = Date.now() - NOW_PLAYING_DAYS * 86400000;
+    // Whole days, not "7×24h before the build": dailies are dated midnight
+    // UTC and the build runs ~2am Eastern, so a rolling cutoff dropped the
+    // post from exactly a week ago and the window was really ~6 days of posts
+    // (code review, week ending 2026-11-23). Floor to today's UTC midnight,
+    // then step back: a 7-day window = the last 7 days' posts.
+    const today = new Date();
+    const since = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()) - NOW_PLAYING_DAYS * 86400000;
     const list = [];
     for (const g of order) {
       const here = (subjects ?? []).filter((s) => s.group === g.id);
