@@ -15,7 +15,6 @@ dragon-quest:
     - dragon-quest-v
     - dragon-quest-xi-s
     - dragon-warrior-monsters-2
-    - dragon-quest-iii
 final-fantasy:
   title: Final Fantasy
   members:
@@ -43,10 +42,6 @@ jrpg:
     - dragon-warrior-monsters-2
     - super-mario-rpg
     - final-fantasy-vii
-    - dragon-quest-iii
-    - suikoden
-    - suikoden-ii
-    - live-a-live
     - trails-in-the-sky-1st-chapter
     - yakuza-like-a-dragon
 atlus:
@@ -89,7 +84,6 @@ star-wars:
   members:
     - star-wars-jedi-fallen-order
     - star-wars-zero-company
-    - star-wars-galactic-racer
     - kotor
     - kotor-2
 metroid:

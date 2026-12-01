@@ -241,17 +241,6 @@ donkey-kong-country:
   aliases:
     - dkc
     - donkey kong country 1
-dragon-quest-iii:
-  title: Dragon Quest III HD-2D Remake
-  category:
-    - games
-  status: backlog
-  released: 2024
-  aliases:
-    - dq3
-    - dqiii
-    - dragon quest 3
-    - dragon quest iii
 dragon-quest-v:
   title: 'Dragon Quest V: Hand of the Heavenly Bride'
   category:
@@ -399,7 +388,7 @@ final-fantasy-vii:
   title: Final Fantasy VII
   category:
     - games
-  status: active
+  status: shelved
   released: 1997
   aliases:
     - ff7
@@ -624,14 +613,6 @@ kotor-2:
     - kotor ii
     - the sith lords
     - sith lords
-live-a-live:
-  title: Live A Live
-  category:
-    - games
-  status: backlog
-  released: 2022
-  aliases:
-    - lal
 lufia-2:
   title: 'Lufia II: Rise of the Sinistrals'
   category:
@@ -1057,16 +1038,6 @@ split-fiction:
   status: incomplete
   rating: liked*
   released: 2025
-star-wars-galactic-racer:
-  title: STAR WARS Galactic Racer
-  category:
-    - games
-  status: backlog
-  released: 2026
-  aliases:
-    - galactic racer
-    - star wars galactic racer
-    - swgr
 star-wars-jedi-fallen-order:
   title: 'STAR WARS Jedi: Fallen Order'
   category:
@@ -1138,23 +1109,6 @@ stellaris:
   status: completed
   rating: loved
   released: 2016
-suikoden:
-  title: Suikoden
-  category:
-    - games
-  status: backlog
-  released: 2025
-  aliases:
-    - suikoden 1
-    - suikoden i
-suikoden-ii:
-  title: Suikoden II
-  category:
-    - games
-  status: backlog
-  released: 2025
-  aliases:
-    - suikoden 2
 super-mario-rpg:
   title: Super Mario RPG
   category:
