@@ -1,0 +1,1 @@
+A wonderful evolution of standard 7 Wonders Duel. The art here is amazing (of course, as it's Vincent Dutrait) and it has an overall great presentation coupled with tight, easily understood, fast gameplay that has enough depth to make it fun as a one off or a whole night of back and forth dueling. 

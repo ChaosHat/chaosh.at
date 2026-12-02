@@ -244,3 +244,10 @@
 - date: 2026-11-30
   slug: final-fantasy-vii
   status: [active, shelved]
+- date: 2026-12-01
+  slug: final-fantasy-vii
+  rating: [null, loved]
+- date: 2026-12-01
+  slug: zelda-ocarina-of-time-remake
+  status: [active, incomplete]
+  rating: [null, loved]

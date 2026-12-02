@@ -389,6 +389,7 @@ final-fantasy-vii:
   category:
     - games
   status: shelved
+  rating: loved
   released: 1997
   aliases:
     - ff7
@@ -1344,7 +1345,8 @@ zelda-ocarina-of-time-remake:
   title: 'The Legend of Zelda: Ocarina of Time (Remake)'
   category:
     - games
-  status: active
+  status: incomplete
+  rating: loved
   released: 2026
   first_played: 2026
   aliases:
@@ -1428,6 +1430,17 @@ daggerheart:
   rating: canon
   aliases:
     - daggerheart
+duel-for-middle-earth:
+  title: 'The Lord of the Rings: Duel for Middle-earth'
+  category:
+    - tabletop
+  status: owned
+  rating: favorite
+  aliases:
+    - 'the lord of the rings: duel for middle-earth'
+    - duel for middle-earth
+    - duel for middle earth
+    - lotr duel
 dune-imperium-uprising:
   title: 'Dune: Imperium – Uprising'
   category:

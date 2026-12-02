@@ -1,0 +1,1 @@
+A beautiful but perhaps too faithful remake to truly stand on its own. It's everything you loved about the old game to a degree that makes me question if it is truly necessary. 
