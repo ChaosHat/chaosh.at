@@ -3215,7 +3215,7 @@ export default function (eleventyConfig) {
   //
   // Two renderings of one markup, and the difference between them is the whole
   // point:
-  //   site — a blurred span, revealed by focus
+  //   site — a fixed ??? tag, revealed by focus
   //   feed — cut out entirely. A feed reader applies none of this site's CSS,
   //          and every reader sanitises unknown markup differently — several
   //          strip a wrapper and keep its contents, which fails OPEN and does
@@ -3256,16 +3256,18 @@ export default function (eleventyConfig) {
       .join("");
 
   // tabindex is what makes the span focusable, and focus is what reveals it —
-  // click or tab, and the site stays at zero JavaScript. The blur is visual
-  // only: a screen reader reads the words straight through, so a hidden
-  // "spoiler:" label goes first, giving a listener the same warning the blur
-  // gives a reader, and the moment to skip ahead.
+  // click or tab, and the site stays at zero JavaScript. Shut, the words are
+  // hidden the .sr-only way (2026-12-04, the ??? tag; a blur until then), so
+  // a screen reader still reads them straight through: a hidden "spoiler:"
+  // label goes first, giving a listener the same warning the tag gives a
+  // reader, and the moment to skip ahead. .spoiler-words is the handle the
+  // CSS hides by.
   const revealSpoilers = (html) =>
     outsideCode(html, (s) =>
       s.replace(
         SPOILER,
         (_m, inner) =>
-          `<span class="spoiler" tabindex="0"><span class="sr-only">spoiler: </span>${inner}</span>`,
+          `<span class="spoiler" tabindex="0"><span class="sr-only">spoiler: </span><span class="spoiler-words">${inner}</span></span>`,
       ),
     );
 

@@ -2260,22 +2260,60 @@ a.badge { text-decoration: none; }
 
 /* ------------------------------------------------------------- spoilers */
 
-/* ||inline spoilers||. Focus is the reveal, which keeps the site at zero JS.
-   Blurred rather than blacked out: anyone who squints past a blur could have
-   just clicked it. */
+/* ||inline spoilers|| (2026-12-04): a ??? tag in the day's frame colours,
+   like an unseen bestiary entry; click, tap or tab and it appraises — ??? →
+   ?!? → !!! — into the words. Fixed width on purpose: a spoiler's length is
+   part of the spoiler, and the feed already cuts to a fixed [spoiler] for the
+   same reason. The sentence reflows when the words come back; that's the
+   cost. Focus is the reveal, which keeps the site at zero JS. Until this date
+   it was a blur over a grey box, the last soft-focus thing in the text
+   column after the 2026-11-19 de-default pass. focus-within, not focus: a
+   link inside a spoiler takes the focus itself, so :focus on the span never
+   matched and the link navigated with the spoiler still shut. */
 .spoiler {
-  background: var(--edge);
-  filter: blur(0.3em);
   cursor: pointer;
-  transition: filter 0.12s steps(3), background-color 0.12s steps(3);
+  outline: none;
   -webkit-tap-highlight-color: transparent;
 }
+.spoiler a:focus { outline: none; }
 
-.spoiler:focus { background: none; filter: none; outline: none; }
+.spoiler::before {
+  content: "???";
+  display: inline-block;
+  padding: 3px 6px;
+  font: 700 16px/16px var(--pixel);
+  vertical-align: 1px;
+  color: var(--frame);
+  background: var(--fill);
+  box-shadow: inset 0 0 0 2px var(--dim);
+}
+.spoiler:hover::before,
+.spoiler:focus-visible::before { box-shadow: inset 0 0 0 2px var(--frame); }
 
-/* Read aloud, never drawn: the spoiler's warning for a screen reader. Same
-   clip as the shelf's radios. */
-.sr-only {
+/* Open: the tag runs its three appraisal frames and goes; the words wait
+   until it has (font-size, because it animates and position doesn't). */
+.spoiler:focus-within::before {
+  content: "";
+  display: inline;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  animation: spoiler-appraise 0.36s;
+}
+.spoiler:focus-within > .spoiler-words { animation: spoiler-wait 0.36s; }
+@keyframes spoiler-appraise {
+  0% { content: "???"; display: inline-block; padding: 3px 6px; color: var(--frame); background: var(--fill); box-shadow: inset 0 0 0 2px var(--frame); animation-timing-function: step-end; }
+  33% { content: "?!?"; display: inline-block; padding: 3px 6px; color: var(--ink); background: var(--dim); box-shadow: inset 0 0 0 2px var(--frame); animation-timing-function: step-end; }
+  66%, 100% { content: "!!!"; display: inline-block; padding: 3px 6px; color: var(--night); background: var(--frame); box-shadow: inset 0 0 0 2px var(--frame); }
+}
+@keyframes spoiler-wait {
+  from, to { font-size: 0; color: transparent; }
+}
+
+/* Read aloud, never drawn: the spoiler's warning for a screen reader, and
+   a shut spoiler's words. Same clip as the shelf's radios. */
+.sr-only,
+.spoiler:not(:focus-within) > .spoiler-words {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -2284,9 +2322,10 @@ a.badge { text-decoration: none; }
   white-space: nowrap;
 }
 
-/* Paper has no focus state, so a blurred spoiler would print unreadable. */
+/* Paper has no focus state, so a shut spoiler would print as ???. */
 @media print {
-  .spoiler { background: none; filter: none; }
+  .spoiler::before { content: none; }
+  .spoiler:not(:focus-within) > .spoiler-words { position: static; width: auto; height: auto; clip-path: none; overflow: visible; white-space: inherit; }
   body::before { content: none; }
 }
 
@@ -2442,7 +2481,8 @@ a.badge { text-decoration: none; }
 @media (prefers-reduced-motion: reduce) {
   /* 2026-11-11: was .shelf-art, which never transitioned; the lift is on .shelf-card and the border warm on a.sky-cover. */
   html a.sky-cover { transition: none; }  /* html: a.sky-cover's own rule is further down and ties otherwise */
-  .shelf-card, .spoiler { transition: none; }
+  .shelf-card { transition: none; }
+  .spoiler:focus-within::before, .spoiler:focus-within > .spoiler-words { animation: none; }
   body::before, body::after { animation: none; }
   .lit-days span.on::before { animation: none; opacity: 0.8; }
 }
