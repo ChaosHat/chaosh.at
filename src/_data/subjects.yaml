@@ -1516,6 +1516,13 @@ keyflower:
   rating: loved
   aliases:
     - keyflower
+leviathan-wilds:
+  title: Leviathan Wilds
+  category:
+    - tabletop
+  status: owned
+  aliases:
+    - leviathan wilds
 river-valley-glassworks:
   title: River Valley Glassworks
   category:
@@ -1553,6 +1560,16 @@ star-wars-rpg-ffg:
     - ffg star wars
     - edge of the empire
     - eote
+star-wars-the-deckbuilding-game:
+  title: 'Star Wars: The Deckbuilding Game'
+  category:
+    - tabletop
+  status: owned
+  aliases:
+    - 'star wars: the deckbuilding game'
+    - star wars deckbuilding game
+    - star wars deckbuilder
+    - sw deckbuilding
 the-white-castle:
   title: The White Castle
   category:
@@ -1959,6 +1976,13 @@ you-can-see-everything:
   status: completed
   aliases:
     - ycse
+dig:
+  title: DIG
+  category:
+    - shows
+  status: active
+  aliases:
+    - dig
 the-legend-of-korra:
   title: The Legend of Korra
   category:
