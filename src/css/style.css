@@ -1383,6 +1383,10 @@ blockquote:not(.aside) > :last-child { margin-bottom: 0; }
 }
 .rail-row-day { height: 9px; }
 .rail-tick { flex: none; width: 10px; height: 2px; background: var(--edge); }
+/* Gone while the window draws (2026-12-04, Hat): shown at rest (--open 0)
+   and once it's open (the last frame, with the labels), hidden on the
+   frames between, both ways. */
+.rail-tick { opacity: calc(clamp(0, (0.01 - var(--open)) * 1000, 1) + clamp(0, (var(--open) - 0.95) * 100, 1)); }
 .rail-row-day .rail-tick { width: 18px; background: var(--muted); }
 .rail-row-essay .rail-tick { background: color-mix(in srgb, var(--m-essays) 55%, transparent); }
 .rail-label {
