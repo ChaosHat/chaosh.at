@@ -1239,16 +1239,41 @@ blockquote:not(.aside) > :last-child { margin-bottom: 0; }
 .post-date { margin: 0; font: 400 16px/24px var(--pixel); }
 .post-subdate { margin: 0; font: 16px/24px var(--pixel); color: var(--muted); }
 
-/* Reply by email (2026-11-13): one quiet line in the pixel face, after the
-   writing and before the tags. Muted until hovered, so it reads as an
-   invitation, not a button. */
+/* Reply by email (2026-11-13): one line in the pixel face, after the
+   writing and before the tags. Since 2026-12-04 the link is the address
+   itself in the accent, behind a winged envelope: muted, it read as a label,
+   and a bare mailto does nothing for a webmail reader, who can copy the
+   address instead. Not a framed button, which would outshout the day nav. */
 :is(.post, .essay-page) > .reply-line { clear: both; margin: 2.5rem 0 0; padding-top: 0.5rem; font: 16px/24px var(--pixel); }
 /* In the prose column, between the art and image columns, as the day nav is. */
 @media (min-width: 58rem) {
   .post:not(.essay-page) > .reply-line { margin-left: calc(var(--lcol) + var(--lgap)); }
 }
-.reply-line a { color: var(--muted); text-decoration: none; }
-.reply-line a:hover, .reply-line a:focus-visible { color: var(--accent, inherit); text-decoration: underline; }
+.reply-line a { display: inline-flex; align-items: center; gap: 8px; vertical-align: top; color: var(--accent); text-decoration: none; }
+.reply-line a:hover, .reply-line a:focus-visible { text-decoration: underline; }
+/* The envelope (mail-wings.py → img/icons/mail-wings.svg): three 48×25
+   frames, wings up / level / down, shaded by the mask's alpha. 25px tall in a
+   24px line, so the negative margin keeps the line its height. Every 8s it
+   flaps twice — up, level, down, level, 0.2s a frame, lifting on the
+   downstroke; hovered it keeps flapping. Was a 0.12s flicker: too twitchy. */
+.reply-line a::before {
+  content: ""; flex: none; width: 48px; height: 25px; margin: -4px 0; background: currentColor;
+  -webkit-mask: url("/img/icons/mail-wings.svg") 0 0 / 48px 75px no-repeat;
+  mask: url("/img/icons/mail-wings.svg") 0 0 / 48px 75px no-repeat;
+  animation: reply-flap 8s steps(1, end) infinite;
+}
+.reply-line a:is(:hover, :focus-visible)::before { animation: reply-flutter 0.8s steps(1, end) infinite; translate: 0 -2px; }
+@keyframes reply-flap {
+  0%, 77.5%, 87.5%, 100% { -webkit-mask-position: 0 0; mask-position: 0 0; translate: 0 0; }
+  70%, 75%, 80%, 85% { -webkit-mask-position: 0 -25px; mask-position: 0 -25px; translate: 0 -1px; }
+  72.5%, 82.5% { -webkit-mask-position: 0 -50px; mask-position: 0 -50px; translate: 0 -2px; }
+}
+@keyframes reply-flutter {
+  0%, 100% { -webkit-mask-position: 0 0; mask-position: 0 0; }
+  25%, 75% { -webkit-mask-position: 0 -25px; mask-position: 0 -25px; }
+  50% { -webkit-mask-position: 0 -50px; mask-position: 0 -50px; }
+}
+@media (prefers-reduced-motion: reduce) { .reply-line a::before { animation: none !important; } }
 :is(.post, .essay-page) > .reply-line + .post-tags { margin-top: 1rem; }
 
 .post .frag-head[id], .post h2[id], .post-list .frag-head[id], .post-list > li[id] { scroll-margin-top: 1.5rem; }
@@ -2349,6 +2374,9 @@ a.badge { text-decoration: none; }
 }
 
 .site-footer p { margin: 0; }
+/* A daily ends on its day nav, already a way out; the full 4rem under it
+   left a tall empty band between the tag rule and this one (2026-12-04). */
+body:has(.day-nav) .site-footer { margin-top: 1.5rem; }
 /* The h-card's hidden properties (base.njk) are for parsers, not layout:
    as flex items they'd each claim a gap. */
 .site-footer data { display: none; }

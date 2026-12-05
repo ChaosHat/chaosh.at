@@ -50,7 +50,7 @@ layout: base.njk
   {#- Reply by email (2026-11-13), before the tags: "Re: <title>", or the
       date on a day without one. Hidden when site.yaml has no reply_email. -#}
   {% set reply = (title or (page.date | readableDate)) | replyHref %}
-  {% if reply %}<p class="reply-line"><a href="{{ reply }}">reply by email</a></p>{% endif %}
+  {% if reply %}<p class="reply-line"><a href="{{ reply }}" aria-label="Reply by email to {{ site.reply_email }}">{{ site.reply_email }}</a></p>{% endif %}
   {% set dayTags = content | postTags %}
   {% if dayTags | length %}
   <p class="tag-list post-tags">
