@@ -1565,12 +1565,19 @@ export default function (eleventyConfig) {
     const m = listOf(siteData.media);
     return (t.length ? t : m.length ? m : [DEFAULT_GROUP]).filter((x, i, a) => a.indexOf(x) === i);
   })();
-  const viewUrls = (id) => ({
+  // A group with a shelf band lands on its shelf (2026-12-05): the shelf IS
+  // /<group>/, so the tab word opens it. Until then /<group>/ was a one-line
+  // index of the group's writing and the shelf sat at /shelf/(<group>/), a
+  // click away in the views window; a reader clicking "games" wants what he
+  // plays and what he thought of it, and the writing in full is /log/.
+  // Groups without a shelf (sports, margin) keep the group page.
+  const viewUrls = (id, hasShelf) => ({
     home: `/${id}/`,
     essays: `/essays/${id}/`,
     ...(id === DEFAULT_GROUP
       ? { canon: "/canon/", shelf: "/shelf/", best: "/best/", log: "/log/" }
       : { canon: `/canon/${id}/`, shelf: `/shelf/${id}/`, best: `/best/${id}/`, log: `/log/${id}/` }),
+    ...(hasShelf ? { shelf: `/${id}/` } : {}),
   });
   const NOW_MODES = new Set(["status", "recent"]);
   // A plain object per group, safe to hand to templates (no Sets): the bands
@@ -1604,7 +1611,7 @@ export default function (eleventyConfig) {
       layout: typeof g.layout === "string" ? g.layout : null,
       tabbed,
       count: groupCount.get(id) ?? 0,
-      urls: viewUrls(id),
+      urls: viewUrls(id, bands.has("shelf")),
     };
   });
   const GROUP = new Map(GROUPS.map((g) => [g.id, g]));
@@ -2865,7 +2872,8 @@ export default function (eleventyConfig) {
   };
   eleventyConfig.addCollection("groupPagesPaged", (api) => {
     pageClashes(api);
-    return pagedViews(buildGroupPages(api), "stream", (g) => g.urls.home);
+    // A shelf group's /<group>/ is its shelf (viewUrls), so no group page.
+    return pagedViews(buildGroupPages(api).filter((g) => !g.hasShelf), "stream", (g) => g.urls.home);
   });
   eleventyConfig.addCollection("groupLogPagesPaged", (api) =>
     pagedViews(buildGroupPages(api).filter((g) => g.log.length), "log", (g) => g.urls.log));

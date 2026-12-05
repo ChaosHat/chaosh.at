@@ -9,13 +9,15 @@ pagination:
 navView: shelf
 permalink: "{{ group.urls.shelf }}"
 eleventyComputed:
-  title: "Shelf: {{ group.label }}"
+  title: "{{ group.label | capitalize }}"
+  description: "{{ group.description | safe if group.description else '' }}"
 ---
-{#- The <title> says "Shelf: games" (2026-11-11), the way the log says "Log:
-    games": as plain "Games" it was the group page's title too, so two tabs
-    and a bookmark couldn't tell /shelf/ from /games/. The heading stays the
-    group's name. -#}
-{#- One shelf per medium (2026-10-25): /shelf/ is games, /shelf/<medium>/
+{#- The shelf is the group's landing page (2026-12-05): it lives at
+    /<group>/ (viewUrls), so the tab word opens it, and it carries what the
+    group page did above the fold — icon, name, description, note. The
+    <title> went back to plain "Games": "Shelf: games" (2026-11-11) only
+    existed to tell /shelf/ from /games/, which are one page now. -#}
+{#- One shelf per medium (2026-10-25; at /<group>/ since 2026-12-05, before that /shelf/ was games, /shelf/<medium>/
     every other. From 2026-09-11 until then it was one shelf for everything
     with a category filter chip beside the sort; the media tabs replaced the
     filter. -#}
@@ -23,7 +25,13 @@ eleventyComputed:
     out a–z: a–z is the default view since 2026-12-05. -#}
 {% set items = group.subjects | shelveSort | shelfRanks | sort(false, false, "oAz") %}
 
-<h1>{{ group.label | capitalize }}</h1>
+<header class="tag-head group-head">
+  <h1>{% if group.hasIcon %}<span class="mico m-{{ group.id }}" aria-hidden="true"></span>{% endif %}{{ group.label }}</h1>
+  {% if group.description %}<p class="tag-desc">{{ group.description }}</p>{% endif %}
+</header>
+{% if group.introHtml %}
+<section class="note-intro">{{ group.introHtml | safe }}</section>
+{% endif %}
 
 {#- Sort, in CSS. The radios carry no script: each tile ships a precomputed rank
     per axis (see shelfRanks) and the checked radio decides which one `order`
