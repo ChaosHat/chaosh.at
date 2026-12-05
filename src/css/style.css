@@ -885,10 +885,20 @@ a.badge:focus-visible { text-decoration: underline; text-underline-offset: 3px; 
 
 .post-list { list-style: none; margin: 0; padding: 0; }
 
-.post-list > li + li {
-  margin-top: 2.75rem;
-  padding-top: 2.75rem;
-  border-top: 2px solid var(--dim);
+/* Between entries: the hr's scene-break ornament, not a rule (2026-12-04).
+   The 11-19 sweep made this the 2px --dim rule with every other separator;
+   the ornament was kept for hr alone. Using it here too doesn't blur
+   "next day" with "break within a day": the aurora entry head under it
+   marks a new entry. */
+.post-list > li + li { margin-top: 2.75rem; }
+.post-list > li + li::before {
+  content: "";
+  display: block;
+  height: 21px;
+  margin-bottom: 2.75rem;
+  background: var(--frame);
+  -webkit-mask: url("/img/icons/scene-break.svg") center / 75px 21px no-repeat;
+  mask: url("/img/icons/scene-break.svg") center / 75px 21px no-repeat;
 }
 
 .entry-head { margin-bottom: 21px; }
