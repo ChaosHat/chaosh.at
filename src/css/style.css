@@ -1890,12 +1890,12 @@ blockquote:not(.aside) > :last-child { margin-bottom: 0; }
 /* ------------------------------------------------- shelf sort (no script)
 
    Each tile carries a precomputed rank per axis (--o-az and friends, stamped in
-   shelf.njk); the checked radio selects which one `order` reads. Status is the
-   authored DOM order and so needs no rule — which also means the shelf is
+   shelf.njk); the checked radio selects which one `order` reads. A–z is the
+   authored DOM order (status until 2026-12-05) and so needs no rule — which also means the shelf is
    correctly sorted before any of this applies, including for a reader whose
    browser lacks :has(). Adding an axis is a rank in shelfRanks, a radio, and one
    line here. */
-.shelf-sorter:has(#sort-az:checked) .shelf-item { order: var(--o-az); }
+.shelf-sorter:has(#sort-status:checked) .shelf-item { order: var(--o-status); }
 .shelf-sorter:has(#sort-recent:checked) .shelf-item { order: var(--o-recent); }
 .shelf-sorter:has(#sort-canon:checked) .shelf-item { order: var(--o-canon); }
 .shelf-sorter:has(#sort-rating:checked) .shelf-item { order: var(--o-rating); }
@@ -2005,6 +2005,99 @@ blockquote:not(.aside) > :last-child { margin-bottom: 0; }
 }
 .shelf-key:hover,
 .shelf-key:focus-visible { color: var(--ink); border-color: var(--ink); }
+
+/* ------------------------------------------- shelf filter + search (2026-12-05)
+
+   The bar: the sort window on the left, search pushed right; on a phone the
+   search wraps under, full width. The filter rows are submenus of the sort:
+   only the one whose axis is checked shows, tucked under it and indented a
+   step. The hide rules themselves are per shelf, inline in shelf.njk. */
+.shelf-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0 32px;
+}
+/* Desktop: sort | search, break, filter row. The break is an empty
+   full-width item so the row starts its own line at its own width (a
+   100% basis on the row itself would stretch the window). */
+.shelf-bar > .shelf-search { order: 1; }
+.shelf-break { order: 2; flex: 0 0 100%; height: 0; }
+.shelf-bar > .shelf-filter { order: 3; }
+/* The wrapper is a <label>: ▶ cursor, "search:", then the box. */
+.shelf-search {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 8px;
+  margin: 0 0 22px auto;
+  max-width: 100%;
+  /* Grows into whatever the sort line leaves, so the box can be as wide as
+     its placeholder; wraps under the sort only if it can't get 23rem
+     (the label plus a 15rem box). Basis 0, not auto: auto asks for the
+     box's 22rem max and wraps everywhere. */
+  flex: 1 1 0;
+  min-width: 23rem;
+  font: 16px/1 var(--pixel);
+  color: var(--ink);
+}
+.shelf-search[hidden] { display: none; }
+.shelf-search-label { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.shelf-search-label::before {
+  content: "";
+  flex: none;
+  width: 12px;
+  height: 12px;
+  background: var(--ink);
+  -webkit-mask: url("/img/icons/cursor.svg") center / 12px 12px no-repeat;
+  mask: url("/img/icons/cursor.svg") center / 12px 12px no-repeat;
+}
+.shelf-search:focus-within .shelf-search-label::before { animation: cursor-bob 0.8s steps(1) infinite; }
+@media (prefers-reduced-motion: reduce) { .shelf-search:focus-within .shelf-search-label::before { animation: none; } }
+.shelf-search input {
+  --pf: var(--dim);
+  --px-frame-cells:
+    linear-gradient(var(--pf), var(--pf)) left 2px top 2px / 2px 2px no-repeat,
+    linear-gradient(var(--pf), var(--pf)) right 2px top 2px / 2px 2px no-repeat,
+    linear-gradient(var(--pf), var(--pf)) left 2px bottom 2px / 2px 2px no-repeat,
+    linear-gradient(var(--pf), var(--pf)) right 2px bottom 2px / 2px 2px no-repeat;
+  align-self: stretch;
+  flex: 1 1 15rem;
+  max-width: 22rem;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 10px 13px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--px-frame-cells), var(--deep);
+  border: 0;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 2px var(--pf);
+  clip-path: var(--px-out);
+}
+.shelf-search input::placeholder { color: var(--muted); }
+.shelf-search input:focus-visible { outline: none; --pf: var(--accent); }
+
+.shelf-filter { display: none; margin: -12px 0 22px 24px; }
+.shelf-sorter:has(#sort-status:checked) .shelf-filter-status,
+.shelf-sorter:has(#sort-rating:checked) .shelf-filter-rating { display: block; }
+
+.shelf-item.q-miss { display: none; }
+.shelf-none { font: 16px/1 var(--pixel); color: var(--muted); margin: 0 0 2rem; }
+
+/* Below ~1000px of content the sort line can't hold search, and a wrapped
+   search would land between the sort and its submenu. So: sort, filter row,
+   then search on its own line, left-aligned. */
+@media (max-width: 64rem) {
+  .shelf-break { order: 1; }
+  .shelf-bar > .shelf-filter { order: 2; }
+  .shelf-bar > .shelf-search { order: 3; flex-basis: 100%; min-width: 0; margin-left: 0; justify-content: flex-start; }
+}
+/* Phone: search full width. */
+@media (max-width: 34rem) {
+  .shelf-bar > .shelf-filter { margin-left: 12px; }
+  .shelf-search input { max-width: none; }
+}
 
 /* --------------------------------------------------------- subject page */
 

@@ -1100,13 +1100,37 @@ export default function (eleventyConfig) {
     const rungOf = (s) => s.rating?.rank ?? 99;
     const rating = rankBy((a, b) => rungOf(a) - rungOf(b));
 
-    return items.map((s) => ({
+    return items.map((s, i) => ({
       ...s,
+      // The input order IS status order (shelveSort); a rank since a–z
+      // became the shelf's DOM order (2026-12-05).
+      oStatus: i,
       oAz: az.get(s.slug),
       oRecent: recent.get(s.slug),
       oCanon: canon.get(s.slug),
       oRating: rating.get(s.slug),
     }));
+  });
+
+  // The shelf's filter rows (2026-12-05): the statuses and rungs THIS shelf
+  // actually holds, so a row never offers a word that would empty the grid.
+  // Statuses go in shelf order (STATUS_ORDER); rungs go canon first, then by rank, unrated ("pending") last. A row with
+  // fewer than two values is no choice, and shelf.njk leaves it out (movies:
+  // all watched).
+  eleventyConfig.addFilter("shelfFacets", (items) => {
+    const statuses = [...new Set((items ?? []).map((s) => s.status))]
+      .sort((a, b) => STATUS_ORDER.indexOf(a) - STATUS_ORDER.indexOf(b));
+    const rungs = new Map();
+    for (const s of items ?? []) {
+      const key = s.canon ? "canon" : s.rating?.slug ?? "pending";
+      if (rungs.has(key)) continue;
+      rungs.set(key, {
+        key,
+        word: s.canon ? "canon" : s.rating?.title ?? "pending",
+        rank: s.canon ? -1 : s.rating?.rank ?? 99,
+      });
+    }
+    return { statuses, rungs: [...rungs.values()].sort((a, b) => a.rank - b.rank) };
   });
 
   // Posts missing a usable date are held out of the site entirely rather than

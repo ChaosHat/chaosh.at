@@ -19,14 +19,18 @@ eleventyComputed:
     every other. From 2026-09-11 until then it was one shelf for everything
     with a category filter chip beside the sort; the media tabs replaced the
     filter. -#}
-{% set items = group.subjects | shelveSort | shelfRanks %}
+{#- Ranked in status order (shelfRanks' stable fallbacks need it), then laid
+    out a–z: a–z is the default view since 2026-12-05. -#}
+{% set items = group.subjects | shelveSort | shelfRanks | sort(false, false, "oAz") %}
 
 <h1>{{ group.label | capitalize }}</h1>
 
 {#- Sort, in CSS. The radios carry no script: each tile ships a precomputed rank
     per axis (see shelfRanks) and the checked radio decides which one `order`
-    reads. DOM order is status order, so the default view needs no rule at all
-    and a reader with no CSS still gets the shelf in its intended sequence.
+    reads. DOM order is the default's (a–z since 2026-12-05; status until
+    then, which opened the status filter row on every load and crowded the
+    controls), so the default view needs no rule at all and a reader with no
+    CSS still gets the shelf in its intended sequence.
 
     The caveat worth knowing: `order` moves tiles visually but not in the DOM, so
     tab and screen-reader order stay as authored. That is why the default is the
@@ -38,6 +42,28 @@ eleventyComputed:
     inside one element for the checked state to reach the tiles. -#}
 <div class="shelf-sorter">
 {% if items | length > 5 %}
+{#- Filters (2026-12-05) hang off the sort as submenus: sort by status and a
+    status row opens under it, sort by rating and a rating row does. One row at
+    most, never a wall of them. Each row only bites while its sort is checked
+    (the rules below are scoped by it), so leaving the sort drops the filter
+    and coming back restores it: no invisible filter thinning the shelf.
+    The rows can't combine; the search box can, since it matches status and
+    rating words too ("incomplete", then sort by rating).
+
+    The hide rules are written here, per shelf, from the values it holds
+    (shelfFacets), so a new status or rung needs no CSS. -#}
+{%- set facets = items | shelfFacets %}
+{%- set rowStatus = facets.statuses | length > 1 %}
+{%- set rowRating = facets.rungs | length > 1 %}
+<style>
+{%- if rowStatus %}{% for s in facets.statuses %}
+.shelf-sorter:has(#sort-status:checked):has(#fs-{{ s }}:checked) .shelf-item:not(.st-{{ s }}) { display: none; }
+{%- endfor %}{% endif %}
+{%- if rowRating %}{% for r in facets.rungs %}
+.shelf-sorter:has(#sort-rating:checked):has(#fr-{{ r.key }}:checked) .shelf-item:not(.rt-{{ r.key }}) { display: none; }
+{%- endfor %}{% endif %}
+</style>
+<div class="shelf-bar">
 {#- A menu window, the views window's kind (2026-11-19): the ▶ cursor marks
     the sort in force, every word in ink. Was a row of bordered buttons with
     the checked one filled, a stock button group. -#}
@@ -45,10 +71,10 @@ eleventyComputed:
   <legend class="sr-only">sort</legend>
   <div class="win-in">
   <span class="shelf-sort-label" aria-hidden="true">sort</span>
-  <input type="radio" name="shelf-sort" id="sort-status" checked>
-  <label for="sort-status">status</label>
-  <input type="radio" name="shelf-sort" id="sort-az">
+  <input type="radio" name="shelf-sort" id="sort-az" checked>
   <label for="sort-az">a–z</label>
+  <input type="radio" name="shelf-sort" id="sort-status">
+  <label for="sort-status">status</label>
   <input type="radio" name="shelf-sort" id="sort-recent">
   <label for="sort-recent">recent</label>
   <input type="radio" name="shelf-sort" id="sort-canon">
@@ -57,6 +83,50 @@ eleventyComputed:
   <label for="sort-rating">rating</label>
   </div>
 </fieldset>
+{#- Search (2026-12-05): title, aliases, status word, rating word; every
+    typed word must start a word in that (so "ff7", "dragon quest",
+    "incomplete loved"). Hidden until the script below runs: no dead box
+    without JS. -#}
+{#- The word sits outside the box behind the ▶ cursor (2026-12-05), the
+    menus' grammar: the cursor bobs while the box has focus. The
+    placeholder names what it matches. -#}
+<label class="shelf-search" hidden>
+  <span class="shelf-search-label">search:</span>
+  <input type="search" id="shelf-q" placeholder="title, status, rating…" autocomplete="off" spellcheck="false">
+</label>
+{#- The rows sit inside the bar so flex `order` can keep each one directly
+    under the sort at every width: beside search on a desktop line of its
+    own, above search on a phone. -#}
+<span class="shelf-break" aria-hidden="true"></span>
+{% if rowStatus %}
+<fieldset class="shelf-sort shelf-filter shelf-filter-status win">
+  <legend class="sr-only">show status</legend>
+  <div class="win-in">
+  <span class="shelf-sort-label" aria-hidden="true">show</span>
+  <input type="radio" name="shelf-fs" id="fs-all" checked>
+  <label for="fs-all">all</label>
+  {%- for s in facets.statuses %}
+  <input type="radio" name="shelf-fs" id="fs-{{ s }}">
+  <label for="fs-{{ s }}">{{ s | statusWord(group.id) }}</label>
+  {%- endfor %}
+  </div>
+</fieldset>
+{% endif %}
+{% if rowRating %}
+<fieldset class="shelf-sort shelf-filter shelf-filter-rating win">
+  <legend class="sr-only">show rating</legend>
+  <div class="win-in">
+  <span class="shelf-sort-label" aria-hidden="true">show</span>
+  <input type="radio" name="shelf-fr" id="fr-all" checked>
+  <label for="fr-all">all</label>
+  {%- for r in facets.rungs %}
+  <input type="radio" name="shelf-fr" id="fr-{{ r.key }}">
+  <label for="fr-{{ r.key }}">{{ r.word }}</label>
+  {%- endfor %}
+  </div>
+</fieldset>
+{% endif %}
+</div>
 {% endif %}
 {% if items | length > 5 %}
 {#- The scale, printed: the one link to the page that shows every rung in
@@ -94,7 +164,13 @@ eleventyComputed:
       desktop, the `flip` tab on a phone (the script below; the tab stays
       hidden without it). The back is the whole run's numbers. -#}
   {%- set flips = item.stats and item.stats.days %}
-  <li class="shelf-item{% if flips %} has-back{% endif %} st-{{ item.status }}{% if item.canon %} is-canon{% elif item.rating and item.rating.slug == "favorite" %} is-favorite{% endif %}" style="--o-az:{{ item.oAz }};--o-recent:{{ item.oRecent }};--o-canon:{{ item.oCanon }};--o-rating:{{ item.oRating }}">
+  {#- rw/rk: the rating word and rung for the spine, the rating filter
+      (rt-*) and the search text. Canon supersedes; unrated is blank on
+      the spine but "pending" to the filter and search. -#}
+  {%- if item.canon %}{% set rw = "canon" %}{% set rk = "canon" %}
+  {%- elif item.rating %}{% set rw = item.rating.title %}{% set rk = item.rating.slug %}
+  {%- else %}{% set rw = "" %}{% set rk = "" %}{% endif %}
+  <li class="shelf-item{% if flips %} has-back{% endif %} st-{{ item.status }} rt-{{ rk or "pending" }}{% if item.canon %} is-canon{% elif item.rating and item.rating.slug == "favorite" %} is-favorite{% endif %}" style="--o-status:{{ item.oStatus }};--o-az:{{ item.oAz }};--o-recent:{{ item.oRecent }};--o-canon:{{ item.oCanon }};--o-rating:{{ item.oRating }}" data-q="{{ item.title }} {{ (item.aliases or []) | join(' ') }} {{ item.status | statusWord(item.group) }} {{ rw or 'pending' }}">
     <a href="/s/{{ item.slug }}/">
       <span class="shelf-card">
         <span class="shelf-art has-spine">
@@ -105,9 +181,6 @@ eleventyComputed:
               sky and the status (spineHtml). Canon supersedes. Unrated is
               blank (2026-11-19): on a spine an empty stretch is just sky, not
               a forgotten field, and the status says why ("considering"). -#}
-          {%- if item.canon %}{% set rw = "canon" %}{% set rk = "canon" %}
-          {%- elif item.rating %}{% set rw = item.rating.title %}{% set rk = item.rating.slug %}
-          {%- else %}{% set rw = "" %}{% set rk = "" %}{% endif %}
           {{ item.slug | spine(item.status, item.group, rw, rk) | safe }}
           {% if item.coverUrl %}
           {#- A real <img>, unlike every sky on the site: the generated art is
@@ -138,6 +211,7 @@ eleventyComputed:
   </li>
   {% endfor %}
 </ul>
+<p class="shelf-none" hidden>nothing on the shelf matches</p>
 </div>
 {#- The flip tab (2026-11-14): on a phone, where there is no hover, a small
     `flip` in the card's corner turns it; the rest of the card stays one link
@@ -152,5 +226,35 @@ eleventyComputed:
       if (!b) return;
       b.setAttribute("aria-pressed", b.closest(".shelf-item").classList.toggle("flipped"));
     });
+  })();
+  // Search (2026-12-05). Every typed word must start a word of the card's
+  // data-q; accents and apostrophes fold away, so "pokemon" and "baldurs"
+  // find theirs. The CSS filter rows and this compose: a card shows only if
+  // both let it. The "nothing matches" line checks what's actually rendered,
+  // so it answers for both.
+  (() => {
+    const q = document.getElementById("shelf-q");
+    const sorter = document.querySelector(".shelf-sorter");
+    if (!q || !sorter) return;
+    const none = sorter.querySelector(".shelf-none");
+    const fold = (s) => " " + s.toLowerCase().normalize("NFD")
+      .replace(/[̀-ͯ'’]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+    const items = [...sorter.querySelectorAll(".shelf-item")].map((li) => [li, fold(li.dataset.q || "")]);
+    const check = () => {
+      none.hidden = items.some(([li]) => li.offsetParent !== null);
+    };
+    const run = () => {
+      const words = fold(q.value).split(" ").filter(Boolean);
+      for (const [li, hay] of items) {
+        li.classList.toggle("q-miss", !words.every((w) => hay.includes(" " + w)));
+      }
+      check();
+    };
+    q.closest(".shelf-search").hidden = false;
+    q.addEventListener("input", run);
+    q.addEventListener("keydown", (e) => { if (e.key === "Escape") { q.value = ""; run(); } });
+    sorter.addEventListener("change", (e) => { if (e.target !== q) check(); });
+    // A back-navigation can restore a typed query; honour it.
+    if (q.value) run();
   })();
 </script>
