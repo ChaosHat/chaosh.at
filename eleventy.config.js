@@ -3126,8 +3126,10 @@ export default function (eleventyConfig) {
         `<a class="frag-subject" href="${subjectHref(slug)}">${title}</a>` +
         `</h2>`;
 
+      // A margin note opens on its bookmark card (2026-12-05), not a bare link.
+      const body = GROUP.get(groupOf(meta))?.layout === "marginalia" ? marginBody(rest) : rest;
       const cover = face?.cover ?? slug;
-      out.push(wrapFragment(skyTag(slug, status, cover), head + rest, coverBoxOf(coverUrls.has(cover) ? cover : slug, fitOf(slug))));
+      out.push(wrapFragment(skyTag(slug, status, cover), head + body, coverBoxOf(coverUrls.has(cover) ? cover : slug, fitOf(slug))));
     }
     return out.join("");
   };
@@ -3449,6 +3451,27 @@ export default function (eleventyConfig) {
       source: { url: m[1], titleHtml: m[2] },
       noteHtml: (rest ? `<p>${rest}</p>` : "") + html.slice(m[0].length),
     };
+  };
+
+  // The bookmark card (2026-12-05): the post a margin note is about, as a
+  // framed box (the asides' stepped window) with its site's domain and a ↗
+  // over the title, so the note reads as answering something from elsewhere.
+  // The daily and /margin/ both open on it; on /margin/ it replaced the
+  // "Thoughts on: <title> ↗" line, which doubled up on titles that already
+  // say "Thoughts on". An h-cite inside the post's h-entry; its url is
+  // implied from the <a>. The feed keeps the bare link.
+  const marginHost = (url) => {
+    try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return ""; }
+  };
+  const marginCard = (source) => source
+    ? `<a class="margin-card h-cite" href="${source.url}">` +
+      `<span class="margin-card-site"><span class="margin-card-host">${escapeHtml(marginHost(source.url))}</span><span class="margin-card-arrow" aria-hidden="true">↗</span></span>` +
+      `<span class="margin-card-title p-name">${source.titleHtml}</span></a>`
+    : "";
+  eleventyConfig.addFilter("marginCard", marginCard);
+  const marginBody = (html) => {
+    const { source, noteHtml } = marginOf(html);
+    return source ? marginCard(source) + noteHtml : html;
   };
 
   // Reply by email (2026-11-13): `reply_email:` in site.yaml, blank hides it.

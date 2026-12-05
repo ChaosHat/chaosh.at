@@ -3355,6 +3355,30 @@ main {
 .margin-source a:hover { text-decoration: underline; }
 .margin-meta { margin: 2px 0 0.6rem; font: 16px/24px var(--pixel); }
 .margin-meta .fragment-date { font: 16px/24px var(--pixel); color: var(--muted); text-decoration: none; }
+/* The bookmark card (2026-12-05): their post, framed like an aside (the
+   stepped window, ::after/::before) so it reads as a thing from elsewhere.
+   Domain and ↗ in the pixel face, muted; the title in the accent. On a daily
+   it opens the ## margin section; on /margin/ it heads each entry. */
+.margin-card {
+  position: relative;
+  display: block;
+  margin: 0 0 1rem;
+  padding: 12px 16px 14px;
+  background: var(--fill);
+  clip-path: var(--px-out);
+  text-decoration: none;
+}
+.margin-card::after,
+.margin-card::before { content: ""; position: absolute; pointer-events: none; }
+.margin-card::after { inset: 0; background: var(--frame); clip-path: var(--px-win-ring); }
+.margin-card::before { inset: 4px; background: var(--dim); clip-path: var(--px-win-ring); }
+.margin-card-site { display: flex; justify-content: space-between; gap: 1rem; font: 16px/24px var(--pixel); color: var(--muted); }
+.margin-card-host { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.margin-card-arrow { color: var(--accent); }
+.margin-card-title { display: block; font: 16px/24px var(--pixel); color: var(--accent); }
+.margin-card:is(:hover, :focus-visible) .margin-card-title { text-decoration: underline; }
+.margin-card:is(:hover, :focus-visible) .margin-card-arrow { translate: 2px -2px; }
+.margin-note > .margin-card { margin-bottom: 0.4rem; }
 .margin-body p { margin: 0 0 0.6em; }
 .margin-body > :last-child { margin-bottom: 0; }
 @media (min-width: 58rem) {
