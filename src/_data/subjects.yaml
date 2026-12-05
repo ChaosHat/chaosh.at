@@ -537,6 +537,18 @@ ghost-of-yotei:
   aliases:
     - ghost of yotei
     - yotei
+grand-theft-auto-vi:
+  title: Grand Theft Auto VI
+  category:
+    - games
+  status: active
+  released: 2026
+  first_played: 2026
+  aliases:
+    - gta6
+    - gta 6
+    - gta vi
+    - grand theft auto 6
 hollow-knight:
   title: Hollow Knight
   category:
@@ -1456,7 +1468,7 @@ dungeons-and-dragons-2024:
   title: Dungeons & Dragons (2024)
   category:
     - tabletop
-  status: active
+  status: owned
   rating: loved
   aliases:
     - d&d
