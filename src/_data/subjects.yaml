@@ -789,7 +789,7 @@ monster-hunter-stories-3:
   title: 'Monster Hunter Stories 3: Twisted Reflection'
   category:
     - games
-  status: backlog
+  status: incomplete
   released: 2026
   aliases:
     - mhs3
@@ -1202,7 +1202,7 @@ trails-in-the-sky-1st-chapter:
   title: Trails in the Sky 1st Chapter
   category:
     - games
-  status: backlog
+  status: incomplete
   released: 2025
   aliases:
     - trails in the sky
@@ -1909,6 +1909,14 @@ star-wars-the-rise-of-skywalker:
     - the rise of skywalker
     - rise of skywalker
     - episode ix
+sunrise-on-the-reaping:
+  title: 'The Hunger Games: Sunrise on the Reaping'
+  category:
+    - movies
+  status: completed
+  rating: liked
+  aliases:
+    - sunrise on the reaping
 the-dark-knight:
   title: The Dark Knight
   category:
