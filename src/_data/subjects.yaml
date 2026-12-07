@@ -2018,11 +2018,29 @@ bad-blood:
   title: Bad Blood
   category:
     - books
-  status: active
+  status: completed
+  rating: liked
   released: 2018
   aliases:
     - bad blood
     - 'bad blood: secrets and lies in a silicon valley startup'
+department-of-fate:
+  title: Department of Fate
+  category:
+    - books
+  status: backlog
+  released: 2026
+  aliases:
+    - department of fate
+the-agi-chronicles:
+  title: The AGI Chronicles
+  category:
+    - books
+  status: backlog
+  released: 2026
+  aliases:
+    - the agi chronicles
+    - agi chronicles
 sausage:
   title: Aurora Watch
   category:

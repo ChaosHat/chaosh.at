@@ -1,0 +1,1 @@
+An in depth version of the Theranos/Holmes story we already knew. It's an interesting read but if you've watched a documentary or The Dropout I don't think there's that much new that you need to read here. Elizabeth Holmes definitely sucks though. Don't let her rehab her image. 
