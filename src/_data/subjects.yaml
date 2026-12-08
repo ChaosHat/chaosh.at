@@ -1286,7 +1286,8 @@ yakuza-like-a-dragon:
   title: 'Yakuza: Like a Dragon'
   category:
     - games
-  status: active
+  status: completed
+  rating: favorite
   released: 2020
   aliases:
     - yakuza 7

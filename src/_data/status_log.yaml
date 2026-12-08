@@ -264,3 +264,7 @@
   slug: bad-blood
   status: [active, completed]
   rating: [null, liked]
+- date: 2026-12-07
+  slug: yakuza-like-a-dragon
+  status: [active, completed]
+  rating: [null, favorite]
