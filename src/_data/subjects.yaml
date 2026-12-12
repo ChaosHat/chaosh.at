@@ -219,6 +219,14 @@ diablo-iv:
   aliases:
     - d4
     - diablo 4
+dispatch:
+  title: Dispatch
+  category:
+    - games
+  status: backlog
+  released: 2025
+  aliases:
+    - dispatch
 donkey-kong-bananza:
   title: Donkey Kong Bananza
   category:
