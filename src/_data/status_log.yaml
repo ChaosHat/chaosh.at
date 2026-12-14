@@ -268,3 +268,6 @@
   slug: yakuza-like-a-dragon
   status: [active, completed]
   rating: [null, favorite]
+- date: 2026-12-13
+  slug: dispatch
+  status: [backlog, active]
