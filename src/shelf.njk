@@ -171,7 +171,7 @@ eleventyComputed:
   {#- A card with anything written about it flips (2026-11-14): hover on a
       desktop, the `flip` tab on a phone (the script below; the tab stays
       hidden without it). The back is the whole run's numbers. -#}
-  {%- set flips = item.stats and item.stats.days %}
+  {%- set flips = item.stats and (item.stats.days or item.stats.essays) %}
   {#- rw/rk: the rating word and rung for the spine, the rating filter
       (rt-*) and the search text. Canon supersedes; unrated is blank on
       the spine but "pending" to the filter and search. -#}

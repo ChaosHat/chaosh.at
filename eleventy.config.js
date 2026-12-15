@@ -449,12 +449,18 @@ export const rayHeight = (words) =>
 // exclusive) scope it: none for the whole run, a year for the year page.
 // days = days with a ## on the subject; words/pics summed over those
 // sections; first/last its entry dates; weeks the Mon–Sun weeks they span
-// (the weeks grid's columns). Essays count only toward `essays`: they are a
-// different kind of writing, and the lit days are the play record.
+// (the weeks grid's columns). Essays never add days or grid cells — they are
+// a different kind of writing, and the lit days are the play record — but
+// since 2026-12-06 an essay's own `##` section on the subject (`e.words` /
+// `e.pics`, see essaySectionStats) counts toward words and pics. Hat: the
+// tabletop canon had no backs at all, only "a blurb on the reveal article".
+// essayFirst/essayLast give an essay-only subject's back a run to show.
 const weekStart = (t) => t - ((new Date(t).getUTCDay() + 6) % 7) * DAY_MS;
 export const subjectStats = (fragments, essays = [], { from = null, to = null } = {}) => {
   const within = (d) => (!from || d >= from) && (!to || d < to);
   const frs = fragments.filter((f) => within(f.date));
+  const es = essays.filter((e) => within(e.date));
+  const eDates = es.map((e) => e.date).sort((a, b) => a - b);
   const days = new Map();
   for (const f of frs) {
     const key = dayKey(f.date);
@@ -465,11 +471,13 @@ export const subjectStats = (fragments, essays = [], { from = null, to = null } 
   const last = keys.length ? new Date(dayOf(keys.at(-1))) : null;
   return {
     days: keys.length,
-    words: frs.reduce((n, f) => n + (f.words ?? 0), 0),
-    pics: frs.reduce((n, f) => n + (f.pics ?? 0), 0),
-    essays: essays.filter((e) => within(e.date)).length,
+    words: [...frs, ...es].reduce((n, f) => n + (f.words ?? 0), 0),
+    pics: [...frs, ...es].reduce((n, f) => n + (f.pics ?? 0), 0),
+    essays: es.length,
     first,
     last,
+    essayFirst: eDates[0] ?? null,
+    essayLast: eDates.at(-1) ?? null,
     // The run's length as a reader says it ("4 weeks"), never zero.
     weeks: first ? Math.max(1, Math.round(((last - first) / DAY_MS + 1) / 7)) : 0,
     // day key -> words, for the weeks grid.
@@ -524,7 +532,7 @@ export const weeksHtml = (grid) => {
 // `marks` (2026-11-19): status and rating, already rendered, for a post
 // cover's back, the one place a post shows them (see coverBack).
 export const cardBackHtml = ({ title = null, stats, grid, released = null, year = null, marks = "" }) => {
-  const run = runText(stats.first, stats.last);
+  const run = stats.first ? runText(stats.first, stats.last) : runText(stats.essayFirst, stats.essayLast);
   const head = (title != null
     ? `<span class="bk-t">${esc(title)}<span class="bk-run">${run}</span></span>`
     : `<span class="bk-run">${run}</span>`) + marks;
@@ -2321,9 +2329,24 @@ export default function (eleventyConfig) {
           return out;
         });
 
+      // Words and pics in each cited subject's own ## section (2026-12-06),
+      // for its card back. Cut at a `---`, as the row is, so an outro after
+      // the last section isn't counted to it; headings resolve as above.
+      const essaySectionStats = {};
+      for (const { heading, body } of splitSections(e.rawInput)) {
+        const { slug: s } = resolveHeading(heading);
+        if (!s || !citedSubjects.includes(s)) continue;
+        const cut = body.findIndex((l) => /^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/.test(l));
+        const text = (cut < 0 ? body : body.slice(0, cut)).join("\n");
+        const t = (essaySectionStats[s] ??= { words: 0, pics: 0 });
+        t.words += text.replace(PIC_RE, " ").split(/\s+/).filter(Boolean).length;
+        t.pics += countPics(text);
+      }
+
       return {
         slug,
         url: `/e/${slug}/`,
+        essaySectionStats,
         title: titleText(e.data.title) || stem,
         date: e.date,
         inputPath: e.inputPath, // the feed's shipped.json key
@@ -2504,8 +2527,10 @@ export default function (eleventyConfig) {
         whyOf,
       });
       const toc = subjectToc(stream);
-      const stats = subjectStats(fragments, essays);
-      if (stats.days) backs.set(slug, { title: meta?.title ?? slug, stats, released: meta?.released ?? null });
+      const stats = subjectStats(fragments, essays.map((e) => ({
+        date: e.date, ...(e.essaySectionStats?.[slug] ?? {}),
+      })));
+      if (stats.days || stats.essays) backs.set(slug, { title: meta?.title ?? slug, stats, released: meta?.released ?? null });
       for (const card of stream) {
         if (card.kind !== "finish" || card.cls !== "completed") continue;
         const rel = `img/fireworks/${card.k}.png`;
