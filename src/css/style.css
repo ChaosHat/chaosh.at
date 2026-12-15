@@ -2990,6 +2990,18 @@ main {
     margin-left: calc(-1 * (var(--lcol) + var(--lgap)));
   }
 }
+/* The essay's head, a subject page's way (2026-12-15, second-opinion 05c
+   F5): the title in the text column and the card level with it in the art
+   column, so the two register together. Before, the title started at the
+   art column's edge and the card hung ~140px lower beside the prose, and a
+   gold canon card won the first glance over the headline. A list essay's
+   row cards are untouched. */
+@media (min-width: 58rem) {
+  .essay-page { position: relative; }
+  .essay-page > .post-head { margin-left: 0; }
+  .essay-page > .essay-card { position: absolute; top: 0; left: 0; margin: 0; }
+  .essay-page > .essay-cards { top: 0; left: 0; margin: 0; }
+}
 
 /* View and subject pages on the daily's grid (2026-11-03, see the header).
    A view's rows are .frags (view.njk), so the rules above place their art
