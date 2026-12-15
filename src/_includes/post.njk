@@ -7,7 +7,7 @@ layout: base.njk
     replaced "in this post" chips (2026-11-13). -#}
 {% set contents = content | dayContents %}
 {% if contents | length >= 3 %}
-<nav class="rail" aria-label="In this post"><div class="rail-inner">
+<nav class="rail" aria-label="In this post"><div class="rail-inner"><span class="rail-cap" aria-hidden="true">in this post</span>
   <div class="rail-day">
     <a class="rail-row rail-row-day" href="#main"><span class="rail-label">{{ page.date | shortDate }}</span><span class="rail-tick"></span></a>
     {% for s in contents %}<a class="rail-row" href="#{{ s.id }}"><span class="rail-label">{{ s.title }}</span><span class="rail-tick"></span></a>{% endfor %}

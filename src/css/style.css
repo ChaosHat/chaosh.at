@@ -1435,6 +1435,12 @@ blockquote:not(.aside) > :last-child { margin-bottom: 0; }
 }
 .rail-row-day .rail-label { font: 16px/20px var(--pixel); color: var(--ink); }
 .rail-kind { display: block; font: 8px/12px var(--pixel); color: var(--m-essays); }
+/* The rail's caption (2026-12-15, second-opinion 05c F6): at rest the ticks
+   alone read as decorative scratches beside the headline, and nothing said
+   they open. Same words as the narrow bar's summary; it stays as the open
+   window's header. aria-hidden: the nav's label already says it. */
+.rail-cap { display: block; margin: 0 0 8px; text-align: right; font: 16px/20px var(--pixel); color: var(--muted); white-space: nowrap;
+  text-shadow: 1px 1px 0 var(--night), -1px 1px 0 var(--night), 1px -1px 0 var(--night), -1px -1px 0 var(--night), 0 2px 0 var(--night); }
 
 /* Open, it's a window that opens like one (2026-11-19, Hat: the flip's
    "window" animation, from the top): --open steps 0 → 1 in six frames;
@@ -2429,7 +2435,7 @@ a.badge { text-decoration: none; }
 
 /* Open: the tag runs its three appraisal frames and goes; the words wait
    until it has (font-size, because it animates and position doesn't). */
-.spoiler:focus-within::before {
+:is(.spoiler:focus-within, .spoiler.is-open)::before {
   content: "";
   display: inline;
   padding: 0;
@@ -2437,7 +2443,7 @@ a.badge { text-decoration: none; }
   box-shadow: none;
   animation: spoiler-appraise 0.36s;
 }
-.spoiler:focus-within > .spoiler-words { animation: spoiler-wait 0.36s; }
+:is(.spoiler:focus-within, .spoiler.is-open) > .spoiler-words { animation: spoiler-wait 0.36s; }
 @keyframes spoiler-appraise {
   0% { content: "???"; display: inline-block; padding: 3px 6px; color: var(--frame); background: var(--fill); box-shadow: inset 0 0 0 2px var(--frame); animation-timing-function: step-end; }
   33% { content: "?!?"; display: inline-block; padding: 3px 6px; color: var(--ink); background: var(--dim); box-shadow: inset 0 0 0 2px var(--frame); animation-timing-function: step-end; }
@@ -2447,10 +2453,25 @@ a.badge { text-decoration: none; }
   from, to { font-size: 0; color: transparent; }
 }
 
+/* Open stays open (2026-12-15, second-opinion 05c F7): base.njk marks a
+   spoiler .is-open the first time it takes focus. On focus alone, opening
+   the next spoiler or any tap on the prose shut it again, mid-sentence.
+   Without the script it still opens on focus, as before. */
+/* A run of whole-paragraph spoilers is one block tag (eleventy.config.js,
+   groupSpoilerParas): one ??? on its own line, opening to every paragraph.
+   Its words hold back by opacity, not font-size: the paragraphs set their
+   own size, so the inline wait would flash them. */
+.spoiler-block { display: block; margin: 0 0 0.72em; }
+.spoiler-block > .spoiler-words > p:last-child { margin-bottom: 0; }
+:is(.spoiler-block:focus-within, .spoiler-block.is-open) > .spoiler-words { animation: spoiler-wait-block 0.36s; }
+@keyframes spoiler-wait-block {
+  from, to { opacity: 0; }
+}
+
 /* Read aloud, never drawn: the spoiler's warning for a screen reader, and
    a shut spoiler's words. Same clip as the shelf's radios. */
 .sr-only,
-.spoiler:not(:focus-within) > .spoiler-words {
+.spoiler:not(:focus-within, .is-open) > .spoiler-words {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -2462,7 +2483,7 @@ a.badge { text-decoration: none; }
 /* Paper has no focus state, so a shut spoiler would print as ???. */
 @media print {
   .spoiler::before { content: none; }
-  .spoiler:not(:focus-within) > .spoiler-words { position: static; width: auto; height: auto; clip-path: none; overflow: visible; white-space: inherit; }
+  .spoiler:not(:focus-within, .is-open) > .spoiler-words { position: static; width: auto; height: auto; clip-path: none; overflow: visible; white-space: inherit; }
   body::before { content: none; }
 }
 
@@ -2622,7 +2643,7 @@ body:has(.day-nav) .site-footer { margin-top: 1.5rem; }
   /* 2026-11-11: was .shelf-art, which never transitioned; the lift is on .shelf-card and the border warm on a.sky-cover. */
   html a.sky-cover { transition: none; }  /* html: a.sky-cover's own rule is further down and ties otherwise */
   .shelf-card { transition: none; }
-  .spoiler:focus-within::before, .spoiler:focus-within > .spoiler-words { animation: none; }
+  :is(.spoiler:focus-within, .spoiler.is-open)::before, :is(.spoiler:focus-within, .spoiler.is-open) > .spoiler-words { animation: none; }
   body::before, body::after { animation: none; }
   .lit-days span.on::before { animation: none; opacity: 0.8; }
 }
@@ -2874,6 +2895,21 @@ main {
     margin-left: calc(var(--lcol) + var(--lgap));
     margin-right: calc(var(--mcol) + var(--mgap));
   }
+  /* Its card in the art column (2026-12-15, second-opinion 05c F9): the head
+     starts at the art column like every day's, and with nothing under it
+     the title hung ~150px left of its lede over an empty gap. Hung out of
+     the lede's box the Tufte way, so it costs the measure nothing; the
+     min-height keeps a short lede from letting the next day ride up. */
+  .stream-essay .post-body { position: relative; min-height: calc(var(--lcol) * 1.5 - 2rem); }
+  .stream-essay .post-body > .essay-card {
+    display: block; position: absolute; top: 0;
+    left: calc(-1 * (var(--lcol) + var(--lgap)));
+    width: var(--lcol); margin: 0; float: none;
+  }
+}
+/* Below the art column the lede stays as it was: no card. */
+@media (max-width: 57.99rem) {
+  .stream-essay .post-body > .essay-card { display: none; }
 }
 
 /* 2026-11-16: where the screen has the room, the shell grows by the art
@@ -3051,6 +3087,33 @@ main {
   .essay-page .essay-row .essay-card { grid-column: 2; grid-row: 1 / 3; }
   .essay-page .essay-row .essay-card .cell { display: none; }
   .essay-page .essay-row-body { grid-column: 1; }
+}
+
+/* Phones: no image rail (2026-12-15, second-opinion 05c F3; a trial). The
+   3.5rem rail reserved 68px of a 350px column on every paragraph, image or
+   not: ~40 characters a line, under the 45–75 the margin column exists to
+   hit. Here the prose takes the whole column again, a figure is a full-width
+   picture with its caption between paragraphs (the pre-10-23 phone layout),
+   and the cover or lone essay card is a small float the opening lines wrap
+   round. Tablets (34–58rem) keep the 6rem rail. Undo = delete this block. */
+@media (max-width: 34rem) {
+  .frag-body,
+  .fragment,
+  .essay-page { padding-right: 0; }
+  .essay-page > .post-head { margin-right: 0; }
+  :is(.frag-body, .fragment, .essay-page, .essay-row-body) > .fig-float {
+    float: none;
+    clear: right; /* under the cover's float, not squeezed beside it */
+    width: auto;
+    margin: 0.25rem 0 1.25rem;
+  }
+  :is(.frag-body, .fragment, .essay-page, .essay-row-body) > .fig-float > img { aspect-ratio: auto; object-fit: fill; }
+  :is(.frag-body, .fragment, .essay-page, .essay-row-body) > .fig-float > figcaption { display: block; padding: 6px 2px 0; border-top: 0; background: transparent; text-align: left; }
+  :is(.frag-body, .fragment, .essay-page, .essay-row-body) > .fig-float::after { content: none; }
+  :is(.frag-body, .fragment, .essay-page, .essay-row-body) > .fig-full { margin-right: 0; }
+  .frag:not(:has(> .sky-blank)) > .frag-body::before { margin: 0 0 0.5rem var(--mgap); }
+  .essay-page > .essay-card { margin: 4px 0 0.75rem var(--mgap); }
+  .essay-page .essay-row { margin-right: 0; }
 }
 
 /* Light frames in the image column, from 58rem (2026-10-23). The column read
@@ -3780,6 +3843,13 @@ main:focus { outline: none; }
   font-variant-numeric: tabular-nums;
   text-shadow: 0 1px 0 var(--ring), 0 0 4px var(--night);
 }
+/* Over the fireworks, not under them (2026-12-15, second-opinion 05c F8):
+   mid-show the bursts ran straight through "cleared" and the numbers. A hard
+   night outline knocks the particles out around every glyph — the house
+   treatment for text on the aurora — so the show keeps the whole card and
+   the words stay whole. 2px on the 16/24px faces, 1px on the 8px ones. */
+.finish-word, .finish-big b { text-shadow: -2px -2px 0 var(--night), -2px -1px 0 var(--night), -2px 0px 0 var(--night), -2px 1px 0 var(--night), -2px 2px 0 var(--night), -1px -2px 0 var(--night), -1px -1px 0 var(--night), -1px 0px 0 var(--night), -1px 1px 0 var(--night), -1px 2px 0 var(--night), 0px -2px 0 var(--night), 0px -1px 0 var(--night), 0px 1px 0 var(--night), 0px 2px 0 var(--night), 1px -2px 0 var(--night), 1px -1px 0 var(--night), 1px 0px 0 var(--night), 1px 1px 0 var(--night), 1px 2px 0 var(--night), 2px -2px 0 var(--night), 2px -1px 0 var(--night), 2px 0px 0 var(--night), 2px 1px 0 var(--night), 2px 2px 0 var(--night), 0 3px 0 var(--ring); }
+.finish-run, .finish-big span { text-shadow: -1px -1px 0 var(--night), -1px 0px 0 var(--night), -1px 1px 0 var(--night), 0px -1px 0 var(--night), 0px 1px 0 var(--night), 1px -1px 0 var(--night), 1px 0px 0 var(--night), 1px 1px 0 var(--night); }
 .finish-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0; }
 @media (max-width: 34rem) {
   .finish { flex-direction: column; }

@@ -12,7 +12,7 @@ eleventyComputed:
     each entry's date under them, the finish cards too (subjectToc). Wide
     screens only; narrower, the .day-toc bar under the header. -#}
 {% if subject.toc %}
-<nav class="rail" aria-label="On this page"><div class="rail-inner">
+<nav class="rail" aria-label="On this page"><div class="rail-inner"><span class="rail-cap" aria-hidden="true">on this page</span>
   {% for m in subject.toc %}
   <div class="rail-day">
     <a class="rail-row rail-row-day" href="#{{ m.id }}"><span class="rail-label">{{ m.label }}</span><span class="rail-tick"></span></a>

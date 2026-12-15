@@ -3321,12 +3321,28 @@ export default function (eleventyConfig) {
   // label goes first, giving a listener the same warning the tag gives a
   // reader, and the moment to skip ahead. .spoiler-words is the handle the
   // CSS hides by.
+  // A paragraph that is one spoiler and nothing else, and a run of them
+  // (2026-12-15, second-opinion 05c F7): a run of spoiler paragraphs was a
+  // stack of identical ??? tags, one tap each, and read as an interface stuck
+  // half-loaded (the 12-14 daily had four). A run becomes ONE block tag that
+  // opens to all its paragraphs. A spoiler inside running prose stays inline.
+  const WHOLE_SPOILER_P =
+    /<p><span class="spoiler" tabindex="0"><span class="sr-only">spoiler: <\/span><span class="spoiler-words">((?:(?!<\/p>|class="spoiler")[\s\S])*?)<\/span><\/span><\/p>/g;
+  const SPOILER_RUN = new RegExp(`(?:${WHOLE_SPOILER_P.source}\\s*)+`, "g");
+  const groupSpoilerParas = (s) =>
+    s.replace(SPOILER_RUN, (run) => {
+      const paras = [...run.matchAll(WHOLE_SPOILER_P)].map((m) => `<p>${m[1]}</p>`);
+      return `<div class="spoiler spoiler-block" tabindex="0"><span class="sr-only">spoiler: </span><div class="spoiler-words">${paras.join("\n")}</div></div>\n`;
+    });
+
   const revealSpoilers = (html) =>
     outsideCode(html, (s) =>
-      s.replace(
-        SPOILER,
-        (_m, inner) =>
-          `<span class="spoiler" tabindex="0"><span class="sr-only">spoiler: </span><span class="spoiler-words">${inner}</span></span>`,
+      groupSpoilerParas(
+        s.replace(
+          SPOILER,
+          (_m, inner) =>
+            `<span class="spoiler" tabindex="0"><span class="sr-only">spoiler: </span><span class="spoiler-words">${inner}</span></span>`,
+        ),
       ),
     );
 

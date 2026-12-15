@@ -435,6 +435,11 @@
         });
       })();
     </script>
+    {#- Spoilers stay open once opened (2026-12-15, second-opinion 05c F7):
+        focus alone shut one again on the next tap anywhere. -#}
+    <script>
+      document.querySelector(".spoiler") && document.addEventListener("focusin", (e) => e.target.closest?.(".spoiler")?.classList.add("is-open"));
+    </script>
     {#- Flip cards on a phone (2026-11-16): a post's cover is a 3.5rem tile
         there, too small to turn over, and nothing hovers; so a tap opens its
         back as a popover beside it, with the title as the link through. An

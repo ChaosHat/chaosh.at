@@ -36,33 +36,7 @@ eleventyComputed:
       run's numbers, `subjectBack` (empty for a subject with no day written,
       which then doesn't flip). A tap on a phone opens it as a popover
       instead (base.njk). -#}
-  {% macro card(c) %}
-  {%- set bk = c.slug | subjectBack %}
-  <a class="essay-card shelf-card{% if bk %} has-back{% endif %}{% if c.canon %} is-canon{% elif c.rating and c.rating.slug == "favorite" %} is-favorite{% endif %}" href="/s/{{ c.slug }}/">
-    {% if bk %}<span class="flip-hint" aria-hidden="true"><span>flip</span></span>{% endif %}
-    <span class="shelf-art{% if c.shelf %} has-spine{% endif %}">
-      {#- The rating rides the spine with the status where the group has both
-          (as on the shelf); a canon-only group keeps its verdict cell. -#}
-      {%- if c.ratable %}{% if c.canon %}{% set rw = "canon" %}{% set rk = "canon" %}
-      {%- elif c.rating %}{% set rw = c.rating.title %}{% set rk = c.rating.slug %}
-      {%- else %}{% set rw = "" %}{% set rk = "" %}{% endif %}
-      {%- else %}{% set rw = "" %}{% set rk = "" %}{% endif %}
-      {% if c.shelf %}{{ c.slug | spine(c.status, c.group, rw, rk, false) | safe }}{% endif %}
-      {% if c.coverUrl %}
-      <img class="shelf-cover{% if c.coverBox %} is-box{% endif %}{% if c.coverPixel %} is-pixel{% endif %}" src="{{ c.coverUrl }}" alt="{{ c.title }} cover art" decoding="async">
-      {% else %}
-      <span class="sky" style="background-image:url({{ c.skyUrl }})" aria-hidden="true"></span>
-      {% endif %}
-    </span>
-    {#- The marks follow the group's bands: a status spine where it has a
-        shelf (above), a verdict cell where it has a canon, the cover alone
-        where it has neither. -#}
-    {% if c.ratable and not c.shelf %}{% if c.canon %}<span class="cell rating badge-g b-canon">canon</span>
-    {% elif c.rating %}<span class="cell rating r-{{ c.rating.slug }}">{{ c.rating.title }}</span>
-    {% else %}<span class="cell rating r-pending">pending</span>{% endif %}{% endif %}
-    {{ bk | safe }}
-  </a>
-  {% endmacro %}
+  {% from "essay-card.njk" import card %}
   {#- Two or more unplaced cards would float into a ragged wall that pinches
       the opening paragraph to one word a line (the Rubric essay, five about:
       subjects, 2026-10-14). They get a row of their own above the prose
