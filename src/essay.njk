@@ -14,6 +14,16 @@ eleventyComputed:
   <header class="post-head">
     <h1 class="post-title p-name">{{ essay.title }}</h1>
     <p class="post-subdate"><time class="dt-published" datetime="{{ essay.date | dateSlug }}">{{ essay.date | readableDate }}</time></p>
+    {#- The essay mirror of a daily's tag line, under the date since 2026-12-05: the subjects it's about
+        (about-list order), then the union of their tags plus any tag cited
+        directly (tagviews order). Every view this essay appears in, linked. -#}
+    {% if (essay.cites | length) or (essay.citedTags | length) or essay.aboutCanon %}
+    <p class="tag-list post-tags">
+      {% if essay.aboutCanon %}<a class="tag-link" href="/canon/">#canon</a>{% endif %}
+      {% for c in essay.cites %}<a class="tag-link" href="/s/{{ c.slug }}/">{{ c.title }}</a>{% endfor %}
+      {% for t in essay.citedTags %}<a class="tag-link" href="/t/{{ t.slug }}/">#{{ t.slug }}</a>{% endfor %}
+    </p>
+    {% endif %}
     {#- See post.njk: the entry's url and author as hidden data. -#}
     <data class="u-url" value="{{ site.url }}{{ page.url }}"></data>
     <data class="u-author" value="{{ site.url }}/"></data>
@@ -81,14 +91,4 @@ eleventyComputed:
   {% endfor %}
   {% set reply = essay.title | replyHref %}
   {% if reply %}<p class="reply-line"><a href="{{ reply }}" aria-label="Reply by email to {{ site.reply_email }}">{{ site.reply_email }}</a></p>{% endif %}
-  {#- The essay mirror of a daily's tag footer: the subjects it's about
-      (about-list order), then the union of their tags plus any tag cited
-      directly (tagviews order). Every view this essay appears in, linked. -#}
-  {% if (essay.cites | length) or (essay.citedTags | length) or essay.aboutCanon %}
-  <p class="tag-list post-tags">
-    {% if essay.aboutCanon %}<a class="tag-link" href="/canon/">#canon</a>{% endif %}
-    {% for c in essay.cites %}<a class="tag-link" href="/s/{{ c.slug }}/">{{ c.title }}</a>{% endfor %}
-    {% for t in essay.citedTags %}<a class="tag-link" href="/t/{{ t.slug }}/">#{{ t.slug }}</a>{% endfor %}
-  </p>
-  {% endif %}
 </article>

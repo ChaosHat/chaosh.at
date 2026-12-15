@@ -872,8 +872,8 @@ a.badge:focus-visible { text-decoration: underline; text-underline-offset: 3px; 
 
 .tag-link {
   display: inline-block;
-  padding: 4px 0;
-  font: 8px/1 var(--pixel);
+  padding: 2px 0;
+  font: 700 16px/20px var(--pixel-fine);
   color: var(--muted);
   text-decoration: none;
 }
@@ -1284,7 +1284,6 @@ blockquote:not(.aside) > :last-child { margin-bottom: 0; }
   50% { -webkit-mask-position: 0 -50px; mask-position: 0 -50px; }
 }
 @media (prefers-reduced-motion: reduce) { .reply-line a::before { animation: none !important; } }
-:is(.post, .essay-page) > .reply-line + .post-tags { margin-top: 1rem; }
 
 .post .frag-head[id], .post h2[id], .post-list .frag-head[id], .post-list > li[id] { scroll-margin-top: 1.5rem; }
 
@@ -1341,7 +1340,7 @@ blockquote:not(.aside) > :last-child { margin-bottom: 0; }
 }
 .day-toc[open] summary::before { transform: rotate(90deg); }
 .day-toc summary:hover, .day-toc summary:focus-visible, .day-toc[open] summary { color: var(--ink); }
-.day-toc-count { font: 8px/1 var(--pixel); color: var(--muted); }
+.day-toc-count { font: 700 16px/20px var(--pixel-fine); color: var(--muted); }
 .day-toc-count::before { content: "· "; }
 .day-toc::details-content { block-size: 0; overflow: hidden; transition: block-size 0.2s steps(4), content-visibility 0.2s allow-discrete; }
 .day-toc[open]::details-content { block-size: auto; }
@@ -1493,12 +1492,15 @@ blockquote:not(.aside) > :last-child { margin-bottom: 0; }
   .rail-row, .rail-label, .rail-tick, .rail-inner { transition: none !important; }
 }
 
-/* `.post >` outranks `.post > p`, which would otherwise zero the margin. */
-.post > .post-tags {
-  margin-top: 2.5rem;
-  padding-top: 1rem;
-  border-top: 2px solid var(--dim);
+/* Under the date (2026-12-05; a footer under the reply line until then,
+   where nobody saw it). The header's own outline keeps it legible on the
+   aurora. */
+.post-head .post-tags { margin-top: 6px; gap: 4px 14px; }
+.post-head .tag-link {
+  color: var(--muted);
+  text-shadow: 1px 1px 0 var(--night), -1px 1px 0 var(--night), 1px -1px 0 var(--night), -1px -1px 0 var(--night), 0 2px 0 var(--night);
 }
+.post-head .tag-link:is(:hover, :focus-visible) { color: var(--accent); }
 
 /* Previous/next day (2026-11-11): the archive row's type (16px pixel, accent
    title, muted date) in a two-sided row; a lone link keeps its own side. On
@@ -1632,7 +1634,6 @@ blockquote:not(.aside) > :last-child { margin-bottom: 0; }
 .essay-row-body > :first-child { margin-top: 0; }
 .essay-row-body > :last-child { margin-bottom: 0; }
 .essay-row + :not(.essay-row) { margin-top: 1.75rem; } /* the outro after a `---` */
-.essay-page .post-tags { clear: both; }
 @media (max-width: 34rem) {
   .essay-row { grid-template-columns: 6rem 1fr; gap: 0 1rem; }
   .essay-row .essay-card { margin: 3px 0 0; }
@@ -2191,6 +2192,10 @@ blockquote:not(.aside) > :last-child { margin-bottom: 0; }
   flex-wrap: wrap;
   margin: 0;
 }
+/* The meta row reads at the secondary tier (2026-12-05): at 8px the verdict
+   and tags under a 32px title were the smallest thing on the page. The chip
+   classes stay 8px everywhere else (cards, shelf). */
+.subject-meta :is(.rating, .badge) { font: 700 16px/20px var(--pixel-fine); }
 
 /* The standing blurb: the subject's one revisable paragraph, in the header's
    text column beside the cover — it just flows there, no layout of its own. */
@@ -2231,8 +2236,8 @@ blockquote:not(.aside) > :last-child { margin-bottom: 0; }
 
 .fragment-date {
   display: inline-block;
-  margin-bottom: 7px;
-  font: 8px/15px var(--pixel);
+  margin-bottom: 6px;
+  font: 700 16px/20px var(--pixel-fine);
   color: var(--muted);
   text-decoration: none;
 }
@@ -2251,7 +2256,7 @@ blockquote:not(.aside) > :last-child { margin-bottom: 0; }
 .view-glyph { font-size: 0.8em; margin-right: 0.15em; }
 .tag-head h1 { margin: 0 0 0.5rem; font: 400 32px/40px var(--pixel); }
 .tag-desc { margin: 0 0 10px; color: var(--muted); }
-.tag-members { margin: 0; font: 8px/20px var(--pixel); color: var(--muted); }
+.tag-members { margin: 0; font: 700 16px/20px var(--pixel-fine); color: var(--muted); }
 .tag-members a { text-decoration: none; }
 .tag-index { margin: 0 0 10px; font: 8px/1 var(--pixel); }
 .tag-index a { color: var(--muted); text-decoration: none; }
@@ -2300,7 +2305,7 @@ blockquote:not(.aside) > :last-child { margin-bottom: 0; }
 .fragment-meta .fragment-date { margin-bottom: 0; }
 
 .fragment-subject {
-  font: 8px/14px var(--pixel);
+  font: 700 16px/20px var(--pixel-fine);
   color: var(--muted);
   text-decoration: none;
 }
@@ -2359,7 +2364,7 @@ a.badge { text-decoration: none; }
   .canon-cols { grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; }
 }
 .canon-col { background: var(--smoke); padding: 1rem 1.25rem 0.5rem; }
-.canon-col-head { margin: 0 0 0.5rem; font: 400 8px/16px var(--pixel); color: var(--muted); }
+.canon-col-head { margin: 0 0 0.5rem; font: 700 16px/20px var(--pixel-fine); color: var(--muted); }
 
 .canon-changes { list-style: none; margin: 0; padding: 0; }
 .canon-change { padding: 10px 0; border-bottom: 2px solid var(--dim); }
@@ -2585,7 +2590,7 @@ body:has(.day-nav) .site-footer { margin-top: 1.5rem; }
    prose with a fractional width (76.59px for one entry), so a date set after
    it started on a half pixel and smeared. The row's edge is whole, and so is
    a pixel run's width at 8px (2026-10-26). */
-.gb-meta time { margin-left: auto; font: 8px/1 var(--pixel); color: var(--muted); }
+.gb-meta time { margin-left: auto; font: 700 16px/20px var(--pixel-fine); color: var(--muted); }
 .gb-message { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
 .gb-empty { color: var(--muted); }
 
@@ -2922,7 +2927,6 @@ main {
   .frag > .frag-body { margin-left: calc(var(--lcol) + var(--lgap)); }
   .post:not(.essay-page),
   .post-list .post-body { display: flow-root; }
-  .post > .post-tags { clear: both; }
 }
 
 /* Essays get the daily's left column too, from 58rem: the lone card, the
@@ -3363,18 +3367,18 @@ main {
    eleventy.config.js → groups, the why in chaosh.at Decisions). The page is
    a view page (.tag) in the daily's shell; everything here is what it adds. */
 
-/* "movies ›" over a subject's title: the way back to its group. */
+/* "‹ movies", leading the subject's meta row: the way back to its group
+   (over the title at 8px until 2026-12-05). */
 .group-link {
   display: inline-block;
-  margin: 0 0 6px;
-  font: 8px/16px var(--pixel);
+  font: 700 16px/20px var(--pixel-fine);
   color: var(--muted);
   text-decoration: none;
 }
 .group-link:hover,
 .group-link:focus-visible { color: var(--ink); }
 /* A section that wore a face, named beside its date on the subject page. */
-.fragment-face { font: 8px/14px var(--pixel); color: var(--muted); }
+.fragment-face { font: 700 16px/20px var(--pixel-fine); color: var(--muted); }
 
 .group-head h1 { display: flex; align-items: center; gap: 12px; }
 .group-head h1 .mico { width: 24px; height: 24px; vertical-align: 0; }

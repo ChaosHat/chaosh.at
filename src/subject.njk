@@ -38,11 +38,7 @@ eleventyComputed:
     <span class="sky" style="background-image:url({{ subject.skyUrl }})" aria-hidden="true"></span>
     {%- endif %}
     <div>
-      {#- The way from a subject back to its group (2026-11-03): for a
-          demoted group's subject the only path to its canon and shelf, which
-          hang off the group's page. -#}
       {%- set g = groupInfo[subject.group] %}
-      {% if g %}<a class="group-link" href="{{ g.urls.home }}">{{ g.label }} ›</a>{% endif %}
       <h1>{{ subject.title }}</h1>
       {#- One square per day written about, long gaps folded into a labelled
           break, running on to today on active subjects. See foldStrip. -#}
@@ -53,10 +49,14 @@ eleventyComputed:
       {% endif %}
       {#- The chips follow the group's bands: status where it has a shelf,
           the verdict where it has a canon. A bandless subject (Aurora
-          Watch, a league) has neither, and the row goes unless it has tags. -#}
-      {%- set isMedium = g and (g.hasShelf or g.hasCanon) %}
-      {% if isMedium or subject.tags | length %}
+          Watch, a league) has neither, and keeps the row for its group link. -#}
+      {% if g or subject.tags | length %}
       <p class="subject-meta">
+        {#- The way from a subject back to its group (2026-11-03): for a
+            demoted group's subject the only path to its canon and shelf, which
+            hang off the group's page. Leads the meta row since 2026-12-05; it
+            was an 8px line over the title. -#}
+        {% if g %}<a class="group-link" href="{{ g.urls.home }}">‹ {{ g.label }}</a>{% endif %}
         {#- Canon is the top rung, but it leads the row and goes gold, and it
             links to /canon/ — the ten, their history, the essays about them
             — rather than to the bare /r/canon/ view. -#}
