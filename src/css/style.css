@@ -401,7 +401,12 @@ body:not(.wide) main::before {
   position: absolute;
   z-index: -1;
   inset: -1rem -1.25rem;
-  background: var(--smoke);
+  /* Darker than --smoke (2026-12-15, second-opinion 05c F10): at 0.78 the
+     page stars still showed between the lines; at 0.88 they're nearly gone
+     and the column still reads as glass. Mocked 0.78 / 0.88 / 0.95; 0.95
+     blacked out every star below the header on a phone. The other smoked
+     boxes keep --smoke. */
+  background: rgb(10 12 24 / 0.88);
   pointer-events: none;
   /* The glass comes up out of the sky rather than starting on a line
      (2026-11-04). The masthead's light now runs ~80px past its sky
