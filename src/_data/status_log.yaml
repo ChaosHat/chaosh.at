@@ -271,3 +271,17 @@
 - date: 2026-12-13
   slug: dispatch
   status: [backlog, active]
+- date: 2026-12-14
+  slug: dispatch
+  status: [active, completed]
+  rating: [null, favorite]
+- date: 2026-12-14
+  slug: paper-mario-the-thousand-year-door
+  rating: [canon, favorite]
+- date: 2026-12-14
+  slug: yakuza-like-a-dragon
+  rating: [favorite, canon]
+- date: 2026-12-14
+  slug: dig
+  status: [active, completed]
+  rating: [null, liked]

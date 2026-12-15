@@ -223,7 +223,8 @@ dispatch:
   title: Dispatch
   category:
     - games
-  status: active
+  status: completed
+  rating: favorite
   released: 2025
   aliases:
     - dispatch
@@ -885,7 +886,7 @@ paper-mario-the-thousand-year-door:
   category:
     - games
   status: completed
-  rating: canon
+  rating: favorite
   released: 2024
   aliases:
     - ttyd
@@ -1295,7 +1296,7 @@ yakuza-like-a-dragon:
   category:
     - games
   status: completed
-  rating: favorite
+  rating: canon
   released: 2020
   aliases:
     - yakuza 7
@@ -2009,7 +2010,8 @@ dig:
   title: DIG
   category:
     - shows
-  status: active
+  status: completed
+  rating: liked
   aliases:
     - dig
 the-legend-of-korra:
