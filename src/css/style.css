@@ -2218,12 +2218,14 @@ blockquote:not(.aside) > :last-child { margin-bottom: 0; }
 
 /* Was .timeline-head, when the timeline was the only labelled section. Both
    halves of a subject page carry one now — "Deep thoughts" over the pinned
-   essays, "Along the way" over the fragments — so the name generalised. */
+   essays, "Along the way" over the fragments — so the name generalised.
+   16px fine since 2026-12-16, with the rest of the meta text (8px pixel was
+   the smallest thing on the page). */
 .section-head {
   margin: 0 0 1.75rem;
-  padding-bottom: 13px;
+  padding-bottom: 8px;
   border-bottom: 2px solid var(--dim);
-  font: 400 8px/1 var(--pixel);
+  font: 700 16px/20px var(--pixel-fine);
   color: var(--muted);
 }
 
