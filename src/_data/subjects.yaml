@@ -308,6 +308,14 @@ esoteric-ebb:
   aliases:
     - ebb
     - esoteric ebb
+exodus:
+  title: Exodus
+  category:
+    - games
+  status: backlog
+  released: 2027
+  aliases:
+    - exodus
 fallout-1:
   title: Fallout
   category:
@@ -1302,6 +1310,15 @@ yakuza-like-a-dragon:
     - yakuza 7
     - ylad
     - yakuza like a dragon
+yggdra-union:
+  title: Yggdra Union
+  category:
+    - games
+  status: backlog
+  released: 2006
+  aliases:
+    - yggdra union
+    - yggdra
 zelda-a-link-between-worlds:
   title: 'The Legend of Zelda: A Link Between Worlds'
   category:
@@ -2006,6 +2023,13 @@ you-can-see-everything:
   status: completed
   aliases:
     - ycse
+bad-monkey:
+  title: Bad Monkey
+  category:
+    - shows
+  status: active
+  aliases:
+    - bad monkey
 dig:
   title: DIG
   category:
@@ -2039,7 +2063,7 @@ department-of-fate:
   title: Department of Fate
   category:
     - books
-  status: backlog
+  status: active
   released: 2026
   aliases:
     - department of fate

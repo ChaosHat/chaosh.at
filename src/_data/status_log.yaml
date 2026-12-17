@@ -285,3 +285,6 @@
   slug: dig
   status: [active, completed]
   rating: [null, liked]
+- date: 2026-12-16
+  slug: department-of-fate
+  status: [backlog, active]
