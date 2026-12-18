@@ -1470,7 +1470,7 @@ export default function (eleventyConfig) {
         g.canon.members.length && { label: "canon", url: g.urls.canon, current: at("canon") },
         g.hasShelf && { label: "shelf", url: g.urls.shelf, current: at("shelf") },
         g.featured.length && { label: "best of", url: g.urls.best, current: at("best") },
-        g.log.length && { label: "log", url: g.urls.log, current: at("log") },
+        g.log.length && { label: "posts", url: g.urls.log, current: at("log") },
       ].filter(Boolean),
     };
   });
