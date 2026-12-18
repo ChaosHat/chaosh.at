@@ -1004,6 +1004,7 @@ prince-of-persia-the-lost-crown:
   category:
     - games
   status: shelved
+  rating: liked
   released: 2024
   aliases:
     - lost crown
@@ -1560,6 +1561,7 @@ leviathan-wilds:
   category:
     - tabletop
   status: owned
+  rating: liked
   aliases:
     - leviathan wilds
 river-valley-glassworks:
@@ -1604,6 +1606,7 @@ star-wars-the-deckbuilding-game:
   category:
     - tabletop
   status: owned
+  rating: loved
   aliases:
     - 'star wars: the deckbuilding game'
     - star wars deckbuilding game
@@ -1658,6 +1661,15 @@ aliens:
   status: completed
   aliases:
     - aliens
+avengers-doomsday:
+  title: 'Avengers: Doomsday'
+  category:
+    - movies
+  status: backlog
+  aliases:
+    - 'avengers: doomsday'
+    - avengers doomsday
+    - doomsday
 batman-begins:
   title: Batman Begins
   category:
@@ -1670,6 +1682,7 @@ blade-runner-2049:
   category:
     - movies
   status: completed
+  rating: canon
   aliases:
     - blade runner 2049
     - br2049
@@ -1678,15 +1691,27 @@ dune-part-one:
   category:
     - movies
   status: completed
+  rating: favorite
   aliases:
     - 'dune: part one'
     - dune part one
     - dune part 1
+dune-part-three:
+  title: 'Dune: Part Three'
+  category:
+    - movies
+  status: backlog
+  aliases:
+    - 'dune: part three'
+    - dune part three
+    - dune part 3
+    - dune messiah
 dune-part-two:
   title: 'Dune: Part Two'
   category:
     - movies
   status: completed
+  rating: favorite
   aliases:
     - 'dune: part two'
     - dune part two
@@ -1696,6 +1721,7 @@ everything-everywhere-all-at-once:
   category:
     - movies
   status: completed
+  rating: canon
   aliases:
     - everything everywhere all at once
     - eeaao
@@ -1704,6 +1730,7 @@ forgetting-sarah-marshall:
   category:
     - movies
   status: completed
+  rating: loved
   aliases:
     - forgetting sarah marshall
 hexed:
@@ -1719,6 +1746,7 @@ hot-rod:
   category:
     - movies
   status: completed
+  rating: favorite
   aliases:
     - hot rod
 i-love-you-man:
@@ -1726,6 +1754,7 @@ i-love-you-man:
   category:
     - movies
   status: completed
+  rating: canon
   aliases:
     - i love you, man
     - i love you man
@@ -1734,13 +1763,23 @@ inception:
   category:
     - movies
   status: completed
+  rating: loved
   aliases:
     - inception
+inside-out:
+  title: Inside Out
+  category:
+    - movies
+  status: completed
+  rating: canon
+  aliases:
+    - inside out
 mad-max-fury-road:
   title: 'Mad Max: Fury Road'
   category:
     - movies
   status: completed
+  rating: loved
   aliases:
     - 'mad max: fury road'
     - mad max fury road
@@ -1750,6 +1789,7 @@ mission-impossible:
   category:
     - movies
   status: completed
+  rating: liked
   aliases:
     - 'mission: impossible'
     - mission impossible
@@ -1758,6 +1798,7 @@ mission-impossible-2:
   category:
     - movies
   status: completed
+  rating: liked
   aliases:
     - 'mission: impossible 2'
     - mission impossible 2
@@ -1767,6 +1808,7 @@ mission-impossible-dead-reckoning:
   category:
     - movies
   status: completed
+  rating: liked
   aliases:
     - 'mission: impossible – dead reckoning part one'
     - dead reckoning
@@ -1775,6 +1817,7 @@ mission-impossible-fallout:
   category:
     - movies
   status: completed
+  rating: favorite
   aliases:
     - 'mission: impossible – fallout'
     - mission impossible fallout
@@ -1783,6 +1826,7 @@ mission-impossible-ghost-protocol:
   category:
     - movies
   status: completed
+  rating: loved
   aliases:
     - 'mission: impossible – ghost protocol'
     - ghost protocol
@@ -1791,6 +1835,7 @@ mission-impossible-iii:
   category:
     - movies
   status: completed
+  rating: liked
   aliases:
     - 'mission: impossible iii'
     - mission impossible iii
@@ -1801,6 +1846,7 @@ mission-impossible-rogue-nation:
   category:
     - movies
   status: completed
+  rating: loved
   aliases:
     - 'mission: impossible – rogue nation'
     - rogue nation
@@ -1809,6 +1855,7 @@ mission-impossible-the-final-reckoning:
   category:
     - movies
   status: completed
+  rating: liked
   aliases:
     - 'mission: impossible – the final reckoning'
     - the final reckoning
@@ -1818,6 +1865,7 @@ office-space:
   category:
     - movies
   status: completed
+  rating: canon
   aliases:
     - office space
 project-hail-mary:
@@ -1825,6 +1873,7 @@ project-hail-mary:
   category:
     - movies
   status: completed
+  rating: canon
   aliases:
     - project hail mary
     - phm
@@ -1833,6 +1882,7 @@ raiders-of-the-lost-ark:
   category:
     - movies
   status: completed
+  rating: favorite
   aliases:
     - raiders of the lost ark
     - raiders
@@ -1841,6 +1891,7 @@ scott-pilgrim-vs-the-world:
   category:
     - movies
   status: completed
+  rating: canon
   aliases:
     - scott pilgrim vs. the world
     - scott pilgrim vs the world
@@ -1850,6 +1901,7 @@ spider-man-into-the-spider-verse:
   category:
     - movies
   status: completed
+  rating: canon
   aliases:
     - 'spider-man: into the spider-verse'
     - spider-man into the spider-verse
@@ -1860,6 +1912,7 @@ star-wars-a-new-hope:
   category:
     - movies
   status: completed
+  rating: favorite
   aliases:
     - a new hope
     - 'star wars: a new hope'
@@ -1870,6 +1923,7 @@ star-wars-attack-of-the-clones:
   category:
     - movies
   status: completed
+  rating: disliked
   aliases:
     - attack of the clones
     - episode ii
@@ -1878,6 +1932,7 @@ star-wars-return-of-the-jedi:
   category:
     - movies
   status: completed
+  rating: loved
   aliases:
     - return of the jedi
     - rotj
@@ -1887,6 +1942,7 @@ star-wars-revenge-of-the-sith:
   category:
     - movies
   status: completed
+  rating: disliked
   aliases:
     - revenge of the sith
     - episode iii
@@ -1895,6 +1951,7 @@ star-wars-the-empire-strikes-back:
   category:
     - movies
   status: completed
+  rating: favorite
   aliases:
     - the empire strikes back
     - empire strikes back
@@ -1905,6 +1962,7 @@ star-wars-the-force-awakens:
   category:
     - movies
   status: completed
+  rating: loved
   aliases:
     - the force awakens
     - force awakens
@@ -1914,6 +1972,7 @@ star-wars-the-last-jedi:
   category:
     - movies
   status: completed
+  rating: favorite
   aliases:
     - the last jedi
     - last jedi
@@ -1923,6 +1982,7 @@ star-wars-the-phantom-menace:
   category:
     - movies
   status: completed
+  rating: disliked
   aliases:
     - the phantom menace
     - phantom menace
@@ -1932,6 +1992,7 @@ star-wars-the-rise-of-skywalker:
   category:
     - movies
   status: completed
+  rating: disliked
   aliases:
     - the rise of skywalker
     - rise of skywalker
@@ -1965,6 +2026,7 @@ the-fellowship-of-the-ring:
   category:
     - movies
   status: completed
+  rating: canon
   aliases:
     - the fellowship of the ring
     - fellowship of the ring
@@ -1974,6 +2036,7 @@ the-invite:
   category:
     - movies
   status: completed
+  rating: loved
   aliases:
     - the invite
 the-martian:
@@ -2005,6 +2068,7 @@ top-gun-maverick:
   category:
     - movies
   status: completed
+  rating: canon
   aliases:
     - 'top gun: maverick'
     - top gun maverick
@@ -2043,6 +2107,7 @@ the-legend-of-korra:
   category:
     - shows
   status: active
+  rating: loved
   aliases:
     - the legend of korra
     - legend of korra

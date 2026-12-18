@@ -1,0 +1,1 @@
+I like Dune and this is the best adaptation of Dune (part one). It's a Villeneuve. It's beautiful and extremely well done. 

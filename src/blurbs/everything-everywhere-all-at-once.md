@@ -1,0 +1,1 @@
+It's a movie where Deirdre Beaubeirdre has an extended alternate universe love scene with hot dog fingers, a Ratatouille parody starring a raccoon, and an extended battle with a butt plug that was fashioned into a reward. What more could you want?

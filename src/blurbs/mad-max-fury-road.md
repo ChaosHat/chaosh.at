@@ -1,0 +1,1 @@
+This movie is so badass and I love how feminist it is. It's absolutely bombastic and over the top in all the best ways and is an incredibly fun watch.
