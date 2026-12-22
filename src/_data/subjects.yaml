@@ -416,7 +416,7 @@ final-fantasy-vii-rebirth:
   title: Final Fantasy VII Rebirth
   category:
     - games
-  status: active
+  status: shelved
   released: 2024
   replays:
     - 2026
@@ -438,6 +438,16 @@ final-fantasy-vii-remake:
     - ff7r
     - ffviir
     - final fantasy 7 remake
+final-fantasy-x:
+  title: Final Fantasy X
+  category:
+    - games
+  status: backlog
+  released: 2013
+  aliases:
+    - ffx
+    - ff10
+    - final fantasy 10
 fire-emblem-awakening:
   title: 'Fire Emblem: Awakening'
   category:

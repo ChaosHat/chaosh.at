@@ -24,6 +24,7 @@ final-fantasy:
     - final-fantasy-vii-rebirth
     - final-fantasy-tactics
     - final-fantasy-vii
+    - final-fantasy-x
 jrpg:
   title: JRPG
   members:
@@ -44,6 +45,7 @@ jrpg:
     - final-fantasy-vii
     - trails-in-the-sky-1st-chapter
     - yakuza-like-a-dragon
+    - final-fantasy-x
 atlus:
   title: Atlus
   description: Same DNA and lineage, different titles.
