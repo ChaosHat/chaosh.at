@@ -3440,6 +3440,11 @@ main {
   @media (max-width: 20.99rem) {
     .views-pop[aria-label="About"] .views:has(> li:nth-child(5):last-child) { grid-template-columns: max-content; }
   }
+  /* 2026-12-21: etc's groups are longer words than a group's views, and three
+     columns of them hung 18px past a 320 screen. Two on the narrowest phones. */
+  @media (max-width: 21.5rem) {
+    .views:has(> li:nth-child(5)) { grid-template-columns: repeat(2, max-content); }
+  }
   /* Under the stretched nav, in less. */
   .views-pop { max-width: calc(100% - 24px); margin: -10px 0 0 24px; }
 }
