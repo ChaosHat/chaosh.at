@@ -1325,7 +1325,8 @@ yggdra-union:
   title: Yggdra Union
   category:
     - games
-  status: active
+  status: shelved
+  rating: disliked
   released: 2006
   aliases:
     - yggdra union
@@ -1657,6 +1658,15 @@ wingspan:
   rating: loved
   aliases:
     - wingspan
+wingspan-pocket:
+  title: Wingspan Pocket
+  category:
+    - tabletop
+  status: owned
+  rating: loved
+  aliases:
+    - wingspan pocket
+    - 'wingspan: pocket'
 alien:
   title: Alien
   category:

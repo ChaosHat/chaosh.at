@@ -408,3 +408,7 @@
 - date: 2026-12-21
   slug: final-fantasy-vii-rebirth
   status: [active, shelved]
+- date: 2026-12-22
+  slug: yggdra-union
+  status: [active, shelved]
+  rating: [null, disliked]
