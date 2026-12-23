@@ -1016,6 +1016,13 @@ export default function (eleventyConfig) {
   // One site-wide window; per group only if a second `recent` group ever
   // needs its own.
   const NOW_PLAYING_DAYS = 7; // 14 until 2026-11-21 (Hat: a week)
+  // A roundup is not news (Hat, 2026-12-23). An essay naming more than this
+  // many subjects — the canon reveals name 10-12 — doesn't put them in Now
+  // Playing: the Movie Canon reveal parked ten films there for a week. It
+  // still counts as writing about each of them everywhere else (sky, shelf
+  // sort, etc ranking — lastWrote is untouched); only nowWrote skips it. 5
+  // sits in the gap: the rubric essay names 6, nothing else more than 4.
+  const ROUNDUP_SUBJECTS = 5;
   // Returned tabs first in tab order, then the other groups in site.yaml
   // order; most recently written about first within a group (Hat,
   // 2026-11-02: recency, not the alphabet — the row says what's current, and
@@ -1038,11 +1045,11 @@ export default function (eleventyConfig) {
       if (g.nowPlaying === "status") {
         list.push(...here
           .filter((s) => s.status === "active")
-          .sort((a, b) => (b.lastWrote ?? 0) - (a.lastWrote ?? 0) || String(a.title).localeCompare(String(b.title))));
+          .sort((a, b) => (b.nowWrote ?? 0) - (a.nowWrote ?? 0) || String(a.title).localeCompare(String(b.title))));
       } else if (g.nowPlaying === "recent") {
         list.push(...here
-          .filter((s) => s.status === "active" || (s.lastWrote && s.lastWrote >= since))
-          .sort((a, b) => (b.lastWrote ?? 0) - (a.lastWrote ?? 0) || String(a.title).localeCompare(String(b.title))));
+          .filter((s) => s.status === "active" || (s.nowWrote && s.nowWrote >= since))
+          .sort((a, b) => (b.nowWrote ?? 0) - (a.nowWrote ?? 0) || String(a.title).localeCompare(String(b.title))));
       }
     }
     return list.map((s, i) => ({ ...s, groupFirst: i === 0 || list[i - 1].group !== s.group }));
@@ -2514,6 +2521,12 @@ export default function (eleventyConfig) {
         .filter(Boolean)
         .sort((a, b) => a - b)
         .at(-1);
+      // Now Playing's recency: the same, minus roundup essays (ROUNDUP_SUBJECTS).
+      const nowWrote = [fragments.at(-1)?.date,
+        essays.filter((e) => e.citedSubjects.length <= ROUNDUP_SUBJECTS).at(-1)?.date]
+        .filter(Boolean)
+        .sort((a, b) => a - b)
+        .at(-1);
       const tier = tierOf(lastWrote ?? null);
       const art = registerSky(slug, meta, tier);
       skyUrls.set(slug, art);
@@ -2556,6 +2569,7 @@ export default function (eleventyConfig) {
         // subject registered but never yet written about, which the sort pushes
         // to the back rather than jumbling among the dated ones.
         lastWrote: lastWrote ?? null,
+        nowWrote: nowWrote ?? null,
         litDays: litStrip(slug, [
           ...fragments,
           // An essay day is a big day: straight to the ray cap.
