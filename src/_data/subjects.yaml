@@ -1695,6 +1695,7 @@ batman-begins:
   category:
     - movies
   status: completed
+  rating: liked
   aliases:
     - batman begins
 blade-runner-2049:
@@ -1720,7 +1721,8 @@ dune-part-three:
   title: 'Dune: Part Three'
   category:
     - movies
-  status: backlog
+  status: completed
+  rating: loved
   aliases:
     - 'dune: part three'
     - dune part three
@@ -2126,7 +2128,7 @@ the-legend-of-korra:
   title: The Legend of Korra
   category:
     - shows
-  status: active
+  status: shelved
   rating: loved
   aliases:
     - the legend of korra

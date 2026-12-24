@@ -208,6 +208,17 @@
    "sha": "fd8dbe95f925db43"
   }
  },
+ "1a2a672adb721-screenshotUrl.jpg": {
+  "sha": "80d445d03fdc8146",
+  "file": "50d974943051a62c",
+  "w": 1600,
+  "h": 900,
+  "thumb": {
+   "w": 640,
+   "h": 360,
+   "sha": "8e1a5b30e0faac6d"
+  }
+ },
  "2026-11-12-09.52.39.webp": {
   "sha": "c2d923d747e165cf",
   "file": "c2d923d747e165cf",
@@ -2585,6 +2596,17 @@
    "w": 640,
    "h": 360,
    "sha": "02021655907d30e8"
+  }
+ },
+ "Screenshot_20261223-085759-1.webp": {
+  "sha": "7abe63d10b9ce835",
+  "file": "7abe63d10b9ce835",
+  "w": 1600,
+  "h": 835,
+  "thumb": {
+   "w": 640,
+   "h": 334,
+   "sha": "4f33e97177ca9f3f"
   }
  },
  "Soma-Aria-vs-Dawn.webp": {

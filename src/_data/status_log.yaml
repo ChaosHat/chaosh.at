@@ -412,3 +412,13 @@
   slug: yggdra-union
   status: [active, shelved]
   rating: [null, disliked]
+- date: 2026-12-23
+  slug: batman-begins
+  rating: [null, liked]
+- date: 2026-12-23
+  slug: dune-part-three
+  status: [backlog, completed]
+  rating: [null, loved]
+- date: 2026-12-23
+  slug: the-legend-of-korra
+  status: [active, shelved]
