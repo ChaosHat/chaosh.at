@@ -2124,6 +2124,14 @@ dig:
   rating: liked
   aliases:
     - dig
+seinfeld:
+  title: Seinfeld
+  category:
+    - shows
+  status: completed
+  rating: favorite
+  aliases:
+    - seinfeld
 the-legend-of-korra:
   title: The Legend of Korra
   category:
