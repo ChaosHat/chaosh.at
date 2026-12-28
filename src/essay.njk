@@ -14,6 +14,16 @@ eleventyComputed:
   <header class="post-head">
     <h1 class="post-title p-name">{{ essay.title }}</h1>
     <p class="post-subdate"><time class="dt-published" datetime="{{ essay.date | dateSlug }}">{{ essay.date | readableDate }}</time></p>
+    {#- The essay mirror of a daily's tag line, under the date since 2026-12-05: the subjects it's about
+        (about-list order), then the union of their tags plus any tag cited
+        directly (tagviews order). Every view this essay appears in, linked. -#}
+    {% if (essay.cites | length) or (essay.citedTags | length) or essay.aboutCanon %}
+    <p class="tag-list post-tags">
+      {% if essay.aboutCanon %}<a class="tag-link" href="/canon/">#canon</a>{% endif %}
+      {% for c in essay.cites %}<a class="tag-link" href="/s/{{ c.slug }}/">{{ c.title }}</a>{% endfor %}
+      {% for t in essay.citedTags %}<a class="tag-link" href="/t/{{ t.slug }}/">#{{ t.slug }}</a>{% endfor %}
+    </p>
+    {% endif %}
     {#- See post.njk: the entry's url and author as hidden data. -#}
     <data class="u-url" value="{{ site.url }}{{ page.url }}"></data>
     <data class="u-author" value="{{ site.url }}/"></data>
@@ -22,23 +32,11 @@ eleventyComputed:
       shelf: the card is one anchor. A card whose subject a ## heading names
       goes under that heading (essay.sections, config); the rest float beside
       the opening paragraph — the essay's one guaranteed image. -#}
-  {% macro card(c) %}
-  <a class="essay-card shelf-card{% if c.canon %} is-canon{% elif c.rating and c.rating.slug == "favorite" %} is-favorite{% endif %}" href="/s/{{ c.slug }}/">
-    <span class="shelf-art">
-      {% if c.coverUrl %}
-      <img class="shelf-cover{% if c.coverBox %} is-box{% endif %}{% if c.coverPixel %} is-pixel{% endif %}" src="{{ c.coverUrl }}" alt="{{ c.title }} cover art" decoding="async">
-      {% else %}
-      <span class="sky" style="background-image:url({{ c.skyUrl }})" aria-hidden="true"></span>
-      {% endif %}
-    </span>
-    {#- The cells follow the group's bands: a status where it has a shelf, a
-        verdict where it has a canon, the cover alone where it has neither. -#}
-    {% if c.shelf %}<span class="cell badge b-{{ c.status }}">{{ c.status | statusWord(c.group) }}</span>{% endif %}
-    {% if c.ratable %}{% if c.canon %}<span class="cell rating badge-g b-canon">canon</span>
-    {% elif c.rating %}<span class="cell rating r-{{ c.rating.slug }}">{{ c.rating.title }}</span>
-    {% else %}<span class="cell rating r-pending">pending</span>{% endif %}{% endif %}
-  </a>
-  {% endmacro %}
+  {#- It turns over like a shelf card (2026-11-16): the back is the whole
+      run's numbers, `subjectBack` (empty for a subject with no day written,
+      which then doesn't flip). A tap on a phone opens it as a popover
+      instead (base.njk). -#}
+  {% from "essay-card.njk" import card %}
   {#- Two or more unplaced cards would float into a ragged wall that pinches
       the opening paragraph to one word a line (the Rubric essay, five about:
       subjects, 2026-10-14). They get a row of their own above the prose
@@ -66,15 +64,5 @@ eleventyComputed:
   {% endif %}
   {% endfor %}
   {% set reply = essay.title | replyHref %}
-  {% if reply %}<p class="reply-line"><a href="{{ reply }}">reply by email</a></p>{% endif %}
-  {#- The essay mirror of a daily's tag footer: the subjects it's about
-      (about-list order), then the union of their tags plus any tag cited
-      directly (tagviews order). Every view this essay appears in, linked. -#}
-  {% if (essay.cites | length) or (essay.citedTags | length) or essay.aboutCanon %}
-  <p class="tag-list post-tags">
-    {% if essay.aboutCanon %}<a class="tag-link" href="/canon/">#canon</a>{% endif %}
-    {% for c in essay.cites %}<a class="tag-link" href="/s/{{ c.slug }}/">{{ c.title }}</a>{% endfor %}
-    {% for t in essay.citedTags %}<a class="tag-link" href="/t/{{ t.slug }}/">#{{ t.slug }}</a>{% endfor %}
-  </p>
-  {% endif %}
+  {% if reply %}<p class="reply-line"><a href="{{ reply }}" aria-label="Reply by email to {{ site.reply_email }}">{{ site.reply_email }}</a></p>{% endif %}
 </article>

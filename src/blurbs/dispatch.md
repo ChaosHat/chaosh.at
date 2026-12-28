@@ -1,0 +1,1 @@
+A tremendous story in a small package. Lovable characters and interesting choices alongside gorgeous animation and fantastic voice acting. It's short (maybe a little too short) and cheap, so play it!

@@ -1,0 +1,1 @@
+A really solid light roleplaying game with deep mechanics and an absolute ton of scenarios and campaigns. Fun to play with people but an equally interesting puzzle played solo. 

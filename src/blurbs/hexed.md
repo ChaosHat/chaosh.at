@@ -1,0 +1,1 @@
+This movie is fine and competent. Except for Walton Goggins. Who's amazing. Always. (Well, I could do without the Walmart commercials but get that bag Walton (oh my god I just realized his name made that fate)).

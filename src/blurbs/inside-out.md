@@ -1,0 +1,1 @@
+This movie makes me so sad in a good way and it's just brutal as a parent. I can remember how I related to this movie before and after having kids and it's gutting. 

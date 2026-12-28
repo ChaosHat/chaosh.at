@@ -22,9 +22,10 @@
   # from `rating: canon`. The ten's own page, with its history, is /canon/.
 
 - from: /shelf/games/
-  to: /shelf/
+  to: /games/
 - from: /shelf/boardgames/
-  to: /shelf/tabletop/
+  to: /tabletop/
+  # Retargeted 2026-12-05 to the group addresses (see /shelf/ below).
   # Retargeted 2026-10-25: tabletop has its own shelf again, as a medium.
   # Merged 2026-09-11. One shelf, category as a filter chip beside the sort;
   # the second shelf had one tile and a nav link of its own.
@@ -34,3 +35,17 @@
   # 2026-11-13: margin is a marginalia group's subject, which has no page of
   # its own; the group page lists the notes. Links the site builds go to
   # /margin/ directly (subjectHref); this catches the template-built ones.
+
+- from: /shelf/
+  to: /games/
+- from: /shelf/tabletop/
+  to: /tabletop/
+- from: /shelf/movies/
+  to: /movies/
+- from: /shelf/shows/
+  to: /shows/
+- from: /shelf/books/
+  to: /books/
+  # 2026-12-05: a group with a shelf lands on it, so each shelf moved to its
+  # group's own address and the tab word opens it. The one-line index of the
+  # group's writing that lived there went; /log/ has that writing in full.

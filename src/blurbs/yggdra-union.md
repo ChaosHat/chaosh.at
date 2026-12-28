@@ -1,0 +1,1 @@
+I think there's something here but it feels pretty uninteractive and it's really just not my style art or graphic design wise and the story is whatever to bleh. I really wanted to like it, the core concept of the tactics card choosing your move, special power, attack strength, all of that is something that's right up my alley. I just wish I liked anything around it. 

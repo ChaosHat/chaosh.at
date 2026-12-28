@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { load as parseYaml } from "js-yaml";
 import MarkdownIt from "markdown-it";
-import { pixelSubject, pixelBand, pixelBandForm, pixelLayers, pixelLightSheet, PIXEL_LIGHT_BELOW, starTile, dayFrame, palette, hashOf, fireworksSheet, fireworksPalette } from "./aurora.js";
+import { pixelSubject, pixelSpine, pixelBand, pixelBandForm, pixelLayers, pixelLightSheet, PIXEL_LIGHT_BELOW, starTile, dayFrame, palette, hashOf, fireworksSheet, fireworksPalette } from "./aurora.js";
 import { encodePng, encodePngIndexed } from "./png.js";
 import { buttonFiles, cometMarkSvg, wordmarkSvg } from "./button.js";
 import { sigFiles } from "./sig.js";
@@ -449,12 +449,18 @@ export const rayHeight = (words) =>
 // exclusive) scope it: none for the whole run, a year for the year page.
 // days = days with a ## on the subject; words/pics summed over those
 // sections; first/last its entry dates; weeks the Mon–Sun weeks they span
-// (the weeks grid's columns). Essays count only toward `essays`: they are a
-// different kind of writing, and the lit days are the play record.
+// (the weeks grid's columns). Essays never add days or grid cells — they are
+// a different kind of writing, and the lit days are the play record — but
+// since 2026-12-06 an essay's own `##` section on the subject (`e.words` /
+// `e.pics`, see essaySectionStats) counts toward words and pics. Hat: the
+// tabletop canon had no backs at all, only "a blurb on the reveal article".
+// essayFirst/essayLast give an essay-only subject's back a run to show.
 const weekStart = (t) => t - ((new Date(t).getUTCDay() + 6) % 7) * DAY_MS;
 export const subjectStats = (fragments, essays = [], { from = null, to = null } = {}) => {
   const within = (d) => (!from || d >= from) && (!to || d < to);
   const frs = fragments.filter((f) => within(f.date));
+  const es = essays.filter((e) => within(e.date));
+  const eDates = es.map((e) => e.date).sort((a, b) => a - b);
   const days = new Map();
   for (const f of frs) {
     const key = dayKey(f.date);
@@ -465,11 +471,13 @@ export const subjectStats = (fragments, essays = [], { from = null, to = null } 
   const last = keys.length ? new Date(dayOf(keys.at(-1))) : null;
   return {
     days: keys.length,
-    words: frs.reduce((n, f) => n + (f.words ?? 0), 0),
-    pics: frs.reduce((n, f) => n + (f.pics ?? 0), 0),
-    essays: essays.filter((e) => within(e.date)).length,
+    words: [...frs, ...es].reduce((n, f) => n + (f.words ?? 0), 0),
+    pics: [...frs, ...es].reduce((n, f) => n + (f.pics ?? 0), 0),
+    essays: es.length,
     first,
     last,
+    essayFirst: eDates[0] ?? null,
+    essayLast: eDates.at(-1) ?? null,
     // The run's length as a reader says it ("4 weeks"), never zero.
     weeks: first ? Math.max(1, Math.round(((last - first) / DAY_MS + 1) / 7)) : 0,
     // day key -> words, for the weeks grid.
@@ -487,10 +495,11 @@ export const subjectStats = (fragments, essays = [], { from = null, to = null } 
 export const WEEKS_MAX = 19;
 // Only the last WEEKS_MAX + 2 weeks are drawn at all: a run that spans years
 // (a replay, a board game) would otherwise put a cell per day of it in every
-// card's HTML, and the fade hides the cut.
-export const weeksGrid = (stats) => {
+// card's HTML, and the fade hides the cut. `max` narrows the window for a
+// smaller card (a post's cover, POST_WEEKS).
+export const weeksGrid = (stats, max = WEEKS_MAX) => {
   if (!stats?.first) return null;
-  const floor = weekStart(stats.last.getTime()) - (WEEKS_MAX + 1) * 7 * DAY_MS;
+  const floor = weekStart(stats.last.getTime()) - (max + 1) * 7 * DAY_MS;
   const start = Math.max(stats.first.getTime(), floor);
   const pad = (new Date(start).getUTCDay() + 6) % 7;
   const cells = Array.from({ length: pad }, () => ({ pad: true }));
@@ -501,8 +510,48 @@ export const weeksGrid = (stats) => {
       ? { on: true, w: (0.35 + (0.65 * (rayHeight(words) - 6)) / 22).toFixed(2), title: `${key} · ${words} words` }
       : { on: false });
   }
-  return { cells, clipped: start > stats.first.getTime() || Math.ceil(cells.length / 7) > WEEKS_MAX };
+  return { cells, clipped: start > stats.first.getTime() || Math.ceil(cells.length / 7) > max };
 };
+
+// The weeks grid and the flip card's back as html (2026-11-16), one renderer
+// for every card that turns over: weeks.njk and card-back.njk call these, and
+// a post's cover (skyTag) builds its back here too, so the shelf's back and a
+// post's can't drift. `title: null` is the post cover's compact back: the
+// heading beside it already names the game, so the run stands alone on top.
+const esc = (s) =>
+  String(s).replace(/[&<>"']/g, (c) => `&${{ "&": "amp", "<": "lt", ">": "gt", '"': "quot", "'": "#39" }[c]};`);
+const fmtNum = (n) => Number(n).toLocaleString("en-US");
+export const weeksHtml = (grid) => {
+  if (!grid) return "";
+  const cells = grid.cells.map((c) =>
+    c.pad ? '<i class="pad"></i>'
+      : c.on ? `<i class="on" style="--w:${c.w}" title="${esc(c.title)}"></i>`
+      : "<i></i>").join("");
+  return `<span class="weeks${grid.clipped ? " clipped" : ""}" aria-hidden="true">${cells}</span>`;
+};
+// `marks` (2026-11-19): status and rating, already rendered, for a post
+// cover's back, the one place a post shows them (see coverBack).
+export const cardBackHtml = ({ title = null, stats, grid, released = null, year = null, marks = "" }) => {
+  const run = stats.first ? runText(stats.first, stats.last) : runText(stats.essayFirst, stats.essayLast);
+  const head = (title != null
+    ? `<span class="bk-t">${esc(title)}<span class="bk-run">${run}</span></span>`
+    : `<span class="bk-run">${run}</span>`) + marks;
+  const big = [
+    [stats.days, "days"],
+    [stats.words ? fmtNum(stats.words) : 0, "words"],
+    [stats.pics, "pics"],
+    // Essays only when there are some (2026-11-19): most games have none,
+    // and a "–" row made every back a line taller for nothing.
+    ...(stats.essays ? [[stats.essays, "essays"]] : []),
+  ].map(([v, label]) => `<span><b>${v || "–"}</b>${label}</span>`).join("");
+  const rel = released
+    ? `<span class="bk-rel">released <span${year && released == year ? ' class="this-year"' : ""}>${esc(released)}</span></span>`
+    : "";
+  return `<span class="shelf-back${title != null ? "" : " bk-compact"}" aria-hidden="true">${head}` +
+    `<span class="bk-big">${big}</span><span class="bk-weeks">${weeksHtml(grid)}</span>${rel}</span>`;
+};
+// A post cover's back is 6rem wide: 13 weeks of 6px fit inside its frame.
+export const POST_WEEKS = 13;
 
 // "7–21 oct", "28 aug → 3 sep", "10 nov": a run's dates as the cards say them.
 const runFormat = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", day: "numeric", month: "short" });
@@ -548,6 +597,47 @@ export const subjectToc = (stream) => {
   return days.size >= TOC_MIN ? months : null;
 };
 
+// The stretches of posts that count (2026-12-27): a subject's post days, split
+// where it went quiet for more than STRETCH_QUIET days (now playing's week),
+// keeping those of STRETCH_MIN+ posts. The rule behind an automatic status
+// (blank `play_status:`), the shelved / back on bars and the year page's
+// timeline. Mirrors post_stretches() in the vault's chaosh_subjects.py:
+// change both. `days`: "YYYY-MM-DD" keys -> [[key, ...], ...], oldest first.
+export const STRETCH_QUIET = 7;
+export const STRETCH_MIN = 3;
+export const postStretches = (days, quiet = STRETCH_QUIET, least = STRETCH_MIN) => {
+  const runs = [];
+  for (const k of [...new Set(days)].sort()) {
+    const last = runs.at(-1)?.at(-1);
+    if (last && (Date.parse(k) - Date.parse(last)) / 86400000 <= quiet) runs.at(-1).push(k);
+    else runs.push([k]);
+  }
+  return runs.filter((r) => r.length >= least);
+};
+
+// The status moves those stretches make, shaped like status log entries: a
+// stretch that ends with no verdict is shelved the day after its quiet week,
+// and the next one is back on. A verdict (completed/incomplete) from the
+// stretch's first day until the next stretch stands in for the shelving. One
+// shelved by hand sooner (`shelved`: the log's dates) keeps that date.
+const stretchMoves = (days, verdicts, today, { ended = false, shelved = [] } = {}) => {
+  const runs = postStretches(days);
+  const out = [];
+  let left = null; // how the last stretch was left: "shelved", or its verdict
+  runs.forEach((r, i) => {
+    if (left && left !== "completed") out.push({ date: r[0], status: ["shelved", "active"] });
+    const next = runs[i + 1]?.[0] ?? "9999";
+    const verdict = verdicts.filter((v) => v.k >= r[0] && v.k < next).at(-1);
+    left = verdict?.to ?? "shelved";
+    // `ended`: a verdict older than the log, so it has no date to match.
+    if (verdict || (ended && i === runs.length - 1)) return;
+    const quiet = [new Date(Date.parse(r.at(-1)) + (STRETCH_QUIET + 1) * 86400000).toISOString().slice(0, 10),
+      ...shelved.filter((k) => k >= r[0] && k < next)].sort()[0];
+    if (quiet <= today) out.push({ date: quiet, status: ["active", "shelved"] });
+  });
+  return out;
+};
+
 // A subject page's timeline with its status and rating cards (2026-11-14):
 // the fragments, oldest first, with a card dropped in at each change the
 // status log records. -> [{ kind: "fragment", fragment } | card]
@@ -559,6 +649,9 @@ export const subjectToc = (stream) => {
 // Which changes get one:
 //   → shelved                 slim bar, "after N days written" (this stretch)
 //   shelved/incomplete → active  slim bar "back on", "after N days away"
+//                             (these two from the posts since 2026-12-27, see
+//                             stretchMoves; from the log only for a subject
+//                             that never had a stretch that counts)
 //   → completed / incomplete  the finish card, "cleared" / "set down", with
 //                             the run's stats (from the last finish or replay
 //                             start) and today's rating
@@ -567,7 +660,7 @@ export const subjectToc = (stream) => {
 //   rating, another rung      bar only after a first verdict, and not for a
 //                             `*` alone (first verdicts ride the finish card)
 // Starting (backlog → active) gets nothing: the first entry says it.
-export const subjectStream = (fragments, log = [], { replays = [], rating = null, whyOf = () => null } = {}) => {
+export const subjectStream = (fragments, log = [], { replays = [], rating = null, whyOf = () => null, auto = false, status = null, today = dayKey(new Date()) } = {}) => {
   const keyOf = (d) => (d instanceof Date ? dayKey(d) : String(d).slice(0, 10));
   const dateOf = (k) => new Date(`${k}T00:00:00Z`);
   const cards = [];
@@ -581,8 +674,19 @@ export const subjectStream = (fragments, log = [], { replays = [], rating = null
 
   // Replay starts given as dates; a bare year draws nothing on a timeline.
   const runStarts = replays.map(String).filter((r) => /^\d{4}-\d{2}-\d{2}$/.test(r));
+  // Shelved and back on come from the posts, not the log (2026-12-27).
+  const fromPosts = auto && postStretches(fragDays).length > 0;
+  const isVerdict = (e) => ["completed", "incomplete"].includes(pair(e.status)?.[1]);
+  const moves = fromPosts
+    ? stretchMoves(fragDays, log.filter(isVerdict).map((e) => ({ k: keyOf(e.date), to: pair(e.status)[1] })), today, {
+      ended: ["completed", "incomplete"].includes(status),
+      shelved: log.filter((e) => pair(e.status)?.[1] === "shelved").map((e) => keyOf(e.date)),
+    })
+      .filter((m) => !(m.status[1] === "active" && runStarts.includes(m.date)))
+    : [];
   const events = [
-    ...log.map((e, i) => ({ ...e, k: keyOf(e.date), i })),
+    ...log.map((e, i) => ({ ...e, status: fromPosts && !isVerdict(e) ? null : e.status, k: keyOf(e.date), i })),
+    ...moves.map((e) => ({ ...e, k: e.date, i: -0.5 })),
     ...runStarts.map((k, i) => ({ k, run: true, i: -1 - i })),
   ].sort((a, b) => (a.k < b.k ? -1 : a.k > b.k ? 1 : a.i - b.i));
 
@@ -659,54 +763,24 @@ const PIC_RE = /!\[\[[^\]|]+\.(?:png|jpe?g|webp|gif|avif)(?:\|[^\]]*)?\]\]|!\[[^
 export const countPics = (text) => (String(text ?? "").match(PIC_RE) ?? []).length;
 
 // ---------------------------------------------------------------- year page
-// The year page's timeline (2026-11-15). Which of a game's writing goes on
-// it is a judgement the STATUS carries (Hat, 2026-11-14: no rule over the
-// writing alone draws the circle where "would I mention it describing my
-// year?" does): `active` means hooked, and a run is on the timeline if the
-// game was active at some point during it.
-//   run      writing days with silences of at most YEAR_GAP days between
-//            them (a weekend, a busy stretch), so flipping to active on day
-//            three pulls in days one and two; nothing is backdated.
-//   active   read from the status log: from each `→ active` to the next
-//            `active →`. A subject whose first entry is `active → x` was
-//            registered already active; one with no status entries is
-//            active throughout if it is active now.
-//   opt-out  `timeline: false` on a log entry takes the active stretch that
-//            entry opens or closes off the timeline: Hat's year-end "nah,
-//            not this one", per run, so a 2028 replay still shows.
-//   a run of fewer than YEAR_MIN_RUN days is not drawn.
-// `days`: sorted day keys; `log`: that subject's entries, oldest first.
-// -> [{ a, b, days: [key] }]
-export const YEAR_GAP = 3;
-export const YEAR_MIN_RUN = 2;
+// The year page's timeline: which of a game's writing goes on it. Since
+// 2026-12-27 that is the posts themselves, the same stretches that make a game
+// active (postStretches: 3+ posts, no quiet gap over a week). Until then the
+// STATUS carried it (`active` = hooked, 2026-11-15), which was only as true as
+// Hat's remembering to flip it.
+//   opt-out  `timeline: false` on a status log entry dated from a stretch's
+//            first day until the next stretch takes that one off: Hat's "nah,
+//            not this one", per run, so a 2028 replay still shows. The entry
+//            needs no `status:` of its own.
+//   stops    completed/incomplete from the log, shelved from the posts.
+// `days`: day keys; `log`: that subject's entries. -> [{ a, b, days: [key] }]
 export const YEAR_PX = 16; // a day's height on the timeline
-export const hookedRuns = (days, log = [], { status = null, gap = YEAR_GAP, min = YEAR_MIN_RUN } = {}) => {
-  if (!days.length) return [];
-  const runs = [];
-  let cur = [days[0]];
-  for (const k of days.slice(1)) {
-    if ((dayOf(k) - dayOf(cur.at(-1))) / DAY_MS <= gap + 1) cur.push(k);
-    else { runs.push(cur); cur = [k]; }
-  }
-  runs.push(cur);
+export const yearRuns = (days, log = []) => {
   const keyOf = (d) => (d instanceof Date ? dayKey(d) : String(d).slice(0, 10));
-  const moves = log.filter((e) => Array.isArray(e?.status) && e.status.length === 2)
-    .map((e) => ({ k: keyOf(e.date), from: e.status[0], to: e.status[1], off: e.timeline === false }));
-  const active = [];
-  let open = null;
-  if (moves.length) {
-    if (moves[0].from === "active") open = { a: "0000", off: false };
-    for (const m of moves) {
-      if (m.to === "active" && !open) open = { a: m.k, off: m.off };
-      else if (m.from === "active" && m.to !== "active" && open) {
-        active.push({ a: open.a, b: m.k, off: open.off || m.off });
-        open = null;
-      }
-    }
-    if (open) active.push({ a: open.a, b: "9999", off: open.off });
-  } else if (status === "active") active.push({ a: "0000", b: "9999", off: false });
+  const cuts = log.filter((e) => e?.timeline === false).map((e) => keyOf(e.date));
+  const runs = postStretches(days);
   return runs
-    .filter((r) => r.length >= min && active.some((i) => !i.off && i.a <= r.at(-1) && i.b >= r[0]))
+    .filter((r, i) => !cuts.some((k) => k >= r[0] && k < (runs[i + 1]?.[0] ?? "9999")))
     .map((r) => ({ a: r[0], b: r.at(-1), days: r }));
 };
 
@@ -989,6 +1063,9 @@ export default function (eleventyConfig) {
   // 5,159 — the cards' word counts.
   eleventyConfig.addFilter("num", (n) => Number(n).toLocaleString("en-US"));
   eleventyConfig.addFilter("runText", (first, last) => runText(first, last));
+  eleventyConfig.addFilter("weeksHtml", (grid) => weeksHtml(grid));
+  eleventyConfig.addFilter("cardBack", (stats, title, grid, released, year) =>
+    cardBackHtml({ title: title ?? null, stats, grid, released, year }));
 
   // RFC 3339, which Atom requires.
   eleventyConfig.addFilter("atomDate", (d) => d.toISOString());
@@ -1067,14 +1144,23 @@ export default function (eleventyConfig) {
   // Now Playing is derived, never curated. Each group says how (2026-11-03,
   // `now_playing:` in site.yaml): `status` lists its subjects at `status:
   // active` — the same status that groups the shelves, so the two cannot
-  // drift apart — and `recent` lists the one subject most recently written
-  // about, while that writing is under NOW_PLAYING_DAYS old (movies' rule:
-  // a film has no `active`, it is watched in an evening). `off`, the
+  // drift apart — and `recent` lists those too, plus every subject written
+  // about in the last NOW_PLAYING_DAYS (movies' and tabletop's rule: a film
+  // is watched in an evening and a board game night is one night, but a
+  // campaign set `active` stays; Hat, 2026-11-21 — until then `recent` was
+  // the one most recent subject, movies only). `off`, the
   // default, lists nothing. Placement doesn't enter into it: a demoted group
   // keeps its now playing (movies kept `recent` when it moved into etc).
   // One site-wide window; per group only if a second `recent` group ever
   // needs its own.
-  const NOW_PLAYING_DAYS = 14;
+  const NOW_PLAYING_DAYS = 7; // 14 until 2026-11-21 (Hat: a week)
+  // A roundup is not news (Hat, 2026-12-23). An essay naming more than this
+  // many subjects — the canon reveals name 10-12 — doesn't put them in Now
+  // Playing: the Movie Canon reveal parked ten films there for a week. It
+  // still counts as writing about each of them everywhere else (sky, shelf
+  // sort, etc ranking — lastWrote is untouched); only nowWrote skips it. 5
+  // sits in the gap: the rubric essay names 6, nothing else more than 4.
+  const ROUNDUP_SUBJECTS = 5;
   // Returned tabs first in tab order, then the other groups in site.yaml
   // order; most recently written about first within a group (Hat,
   // 2026-11-02: recency, not the alphabet — the row says what's current, and
@@ -1084,19 +1170,24 @@ export default function (eleventyConfig) {
   // the flag belongs to this view, not to the subject.
   eleventyConfig.addFilter("nowPlaying", (subjects) => {
     const order = [...TABS, ...LIVE.filter((g) => !g.tabbed)];
-    const since = Date.now() - NOW_PLAYING_DAYS * 86400000;
+    // Whole days, not "7×24h before the build": dailies are dated midnight
+    // UTC and the build runs ~2am Eastern, so a rolling cutoff dropped the
+    // post from exactly a week ago and the window was really ~6 days of posts
+    // (code review, week ending 2026-11-23). Floor to today's UTC midnight,
+    // then step back: a 7-day window = the last 7 days' posts.
+    const today = new Date();
+    const since = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()) - NOW_PLAYING_DAYS * 86400000;
     const list = [];
     for (const g of order) {
       const here = (subjects ?? []).filter((s) => s.group === g.id);
       if (g.nowPlaying === "status") {
         list.push(...here
           .filter((s) => s.status === "active")
-          .sort((a, b) => (b.lastWrote ?? 0) - (a.lastWrote ?? 0) || String(a.title).localeCompare(String(b.title))));
+          .sort((a, b) => (b.nowWrote ?? 0) - (a.nowWrote ?? 0) || String(a.title).localeCompare(String(b.title))));
       } else if (g.nowPlaying === "recent") {
-        const top = here
-          .filter((s) => s.lastWrote && s.lastWrote >= since)
-          .sort((a, b) => b.lastWrote - a.lastWrote)[0];
-        if (top) list.push(top);
+        list.push(...here
+          .filter((s) => s.status === "active" || (s.nowWrote && s.nowWrote >= since))
+          .sort((a, b) => (b.nowWrote ?? 0) - (a.nowWrote ?? 0) || String(a.title).localeCompare(String(b.title))));
       }
     }
     return list.map((s, i) => ({ ...s, groupFirst: i === 0 || list[i - 1].group !== s.group }));
@@ -1153,22 +1244,42 @@ export default function (eleventyConfig) {
       if (!a.lastWrote) return byTitle(a, b);
       return b.lastWrote - a.lastWrote || byTitle(a, b);
     });
-    // Canon floats, everything else holds still. Deliberately not a re-sort:
-    // below the ten it should read as the shelf you were already looking at.
-    const canon = rankBy((a, b) => (b.canon === true) - (a.canon === true));
     // The ladder, top to bottom: the rungs by rank (canon is rank 0), then
     // the unrated. Within a rung the status order holds (stable sort), so the
     // grouped shelf still reads active-first inside each band.
     const rungOf = (s) => s.rating?.rank ?? 99;
     const rating = rankBy((a, b) => rungOf(a) - rungOf(b));
 
-    return items.map((s) => ({
+    return items.map((s, i) => ({
       ...s,
+      // The input order IS status order (shelveSort); a rank because the
+      // shelf's DOM order is another axis (recent since 2026-12-27).
+      oStatus: i,
       oAz: az.get(s.slug),
       oRecent: recent.get(s.slug),
-      oCanon: canon.get(s.slug),
       oRating: rating.get(s.slug),
     }));
+  });
+
+  // The shelf's filter rows (2026-12-05): the statuses and rungs THIS shelf
+  // actually holds, so a row never offers a word that would empty the grid.
+  // Statuses go in shelf order (STATUS_ORDER); rungs go canon first, then by rank, unrated ("pending") last. A row with
+  // fewer than two values is no choice, and shelf.njk leaves it out (movies:
+  // all watched).
+  eleventyConfig.addFilter("shelfFacets", (items) => {
+    const statuses = [...new Set((items ?? []).map((s) => s.status))]
+      .sort((a, b) => STATUS_ORDER.indexOf(a) - STATUS_ORDER.indexOf(b));
+    const rungs = new Map();
+    for (const s of items ?? []) {
+      const key = s.canon ? "canon" : s.rating?.slug ?? "pending";
+      if (rungs.has(key)) continue;
+      rungs.set(key, {
+        key,
+        word: s.canon ? "canon" : s.rating?.title ?? "pending",
+        rank: s.canon ? -1 : s.rating?.rank ?? 99,
+      });
+    }
+    return { statuses, rungs: [...rungs.values()].sort((a, b) => a.rank - b.rank) };
   });
 
   // Posts missing a usable date are held out of the site entirely rather than
@@ -1420,7 +1531,7 @@ export default function (eleventyConfig) {
 
   // The year page (2026-11-15): /games/2026/. Every game with a ## that year
   // is on its shelves (first plays and replays, year-scoped card backs); the
-  // timeline draws the hooked runs (hookedRuns, yearLayout). Games only for
+  // timeline draws the stretches of posts (yearRuns, yearLayout). Games only for
   // now: the code is group-scoped so /movies/2026/ can fall out later, but
   // another group's statuses mean other things and want their own look.
   const buildYearPages = (api) => {
@@ -1461,11 +1572,19 @@ export default function (eleventyConfig) {
           // The timeline: runs over all the writing, then the year's slice.
           const all = subjectStats(s.fragments);
           const log = logBySlug.get(s.slug) ?? [];
-          const runsAll = hookedRuns(Object.keys(all.wordsByDay).sort(), log, { status: s.status });
-          const stopsAll = log.filter((e) => Array.isArray(e.status) && STOP[e.status[1]])
-            .map((e) => ({ k: keyOf(e.date), cls: String(e.status[1]), word: STOP[e.status[1]] }));
-          // A game the log never saw finish (registered already cleared).
-          if (!stopsAll.length && runsAll.length && STOP[s.status]) stopsAll.push({ k: runsAll.at(-1).b, cls: s.status, word: STOP[s.status] });
+          const runsAll = yearRuns(Object.keys(all.wordsByDay), log);
+          const verdicts = log.filter((e) => Array.isArray(e.status) && ["completed", "incomplete"].includes(e.status[1]))
+            .map((e) => ({ k: keyOf(e.date), to: String(e.status[1]) }));
+          const ended = ["completed", "incomplete"].includes(s.status);
+          const stopsAll = [...verdicts, ...stretchMoves(Object.keys(all.wordsByDay).sort(), verdicts, today, { ended,
+            shelved: log.filter((e) => e.status?.[1] === "shelved").map((e) => keyOf(e.date)) })
+            .filter((m) => m.status[1] === "shelved").map((m) => ({ k: m.date, to: "shelved" }))]
+            .sort((x, y) => (x.k < y.k ? -1 : 1))
+            .map((e) => ({ k: e.k, cls: e.to, word: STOP[e.to] }));
+          // A game the log never saw finish (registered already cleared). Not
+          // while its last stretch is still going: that's a replay under way.
+          const live = runsAll.length && dayOf(today) - dayOf(runsAll.at(-1).b) <= STRETCH_QUIET * DAY_MS;
+          if (!verdicts.length && ended && runsAll.length && !live) stopsAll.push({ k: runsAll.at(-1).b, cls: s.status, word: STOP[s.status] });
           const runs = [];
           const stops = [];
           for (const [i, r] of runsAll.entries()) {
@@ -1613,7 +1732,7 @@ export default function (eleventyConfig) {
         g.canon.members.length && { label: "canon", url: g.urls.canon, current: at("canon") },
         g.hasShelf && { label: "shelf", url: g.urls.shelf, current: at("shelf") },
         g.featured.length && { label: "best of", url: g.urls.best, current: at("best") },
-        g.log.length && { label: "log", url: g.urls.log, current: at("log") },
+        g.log.length && { label: "posts", url: g.urls.log, current: at("log") },
       ].filter(Boolean),
     };
   });
@@ -1684,7 +1803,7 @@ export default function (eleventyConfig) {
   // a canon+shelf group with the rules it had.
   const LEGACY_GROUPS = {
     games: { noun: "game", covers: "steamgriddb", now_playing: "status", color: "#9bd8f3" },
-    tabletop: { noun: "tabletop game", covers: "bgg", cover_fit: true, now_playing: "status", color: "#ecafaf", aliases: ["boardgames"] },
+    tabletop: { noun: "tabletop game", covers: "bgg", cover_fit: true, now_playing: "recent", color: "#ecafaf", aliases: ["boardgames"] },
     movies: { noun: "movie", covers: "tmdb", now_playing: "recent", color: "#d2a7ce", statuses: ["completed", "backlog"], status_words: { completed: "watched" } },
     shows: { noun: "show", covers: "tmdb-tv", now_playing: "status", color: "#a4a9db" },
     books: { noun: "book", covers: "hardcover", now_playing: "status", color: "#a2d6b3" },
@@ -1716,12 +1835,19 @@ export default function (eleventyConfig) {
     const m = listOf(siteData.media);
     return (t.length ? t : m.length ? m : [DEFAULT_GROUP]).filter((x, i, a) => a.indexOf(x) === i);
   })();
-  const viewUrls = (id) => ({
+  // A group with a shelf band lands on its shelf (2026-12-05): the shelf IS
+  // /<group>/, so the tab word opens it. Until then /<group>/ was a one-line
+  // index of the group's writing and the shelf sat at /shelf/(<group>/), a
+  // click away in the views window; a reader clicking "games" wants what he
+  // plays and what he thought of it, and the writing in full is /log/.
+  // Groups without a shelf (sports, margin) keep the group page.
+  const viewUrls = (id, hasShelf) => ({
     home: `/${id}/`,
     essays: `/essays/${id}/`,
     ...(id === DEFAULT_GROUP
       ? { canon: "/canon/", shelf: "/shelf/", best: "/best/", log: "/log/" }
       : { canon: `/canon/${id}/`, shelf: `/shelf/${id}/`, best: `/best/${id}/`, log: `/log/${id}/` }),
+    ...(hasShelf ? { shelf: `/${id}/` } : {}),
   });
   const NOW_MODES = new Set(["status", "recent"]);
   // A plain object per group, safe to hand to templates (no Sets): the bands
@@ -1755,7 +1881,7 @@ export default function (eleventyConfig) {
       layout: typeof g.layout === "string" ? g.layout : null,
       tabbed,
       count: groupCount.get(id) ?? 0,
-      urls: viewUrls(id),
+      urls: viewUrls(id, bands.has("shelf")),
     };
   });
   const GROUP = new Map(GROUPS.map((g) => [g.id, g]));
@@ -1796,10 +1922,35 @@ export default function (eleventyConfig) {
       .map((g) => `${n.get(g.id)} ${g.noun}${n.get(g.id) === 1 ? "" : "s"}`)
       .join(" · ");
   });
-  eleventyConfig.addFilter("statusWord", (status, g) =>
-    GROUP.get(g)?.statusWords?.[status] ?? status);
+  const statusWord = (status, g) =>
+    GROUP.get(g)?.statusWords?.[status] ?? status;
+  eleventyConfig.addFilter("statusWord", statusWord);
   const hasShelf = (g) => GROUP.get(g)?.hasShelf === true;
   const hasCanon = (g) => GROUP.get(g)?.hasCanon === true;
+
+  // The spine (2026-11-19): the status on a cover's left edge, a slice of the
+  // subject's own sky (aurora.js pixelSpine, written by registerSky) with the
+  // status word and its icon at the foot. In place of the tinted status badge,
+  // which read as a stock UI label wherever it sat. Only where the group has a
+  // shelf, as the badge was: a bandless subject has no status to show. The
+  // icon is CSS (.spine::after, the .b-<status> --ico); the night under the
+  // sky's last row is .spine's background-color.
+  // `rating` (the word) and `rung` (its slug: canon, favorite, …, pending)
+  // put the rating on the spine as well, centred in the night between the
+  // sky and the status (the shelf, 2026-11-19). Its classes are its own
+  // (.spine-rating.rung-*), never the chips' .r-*, whose box would leak in.
+  // `words: false` (2026-11-19) drops the status word and icon: the shelf is
+  // the one place the site still shows a status (Hat: status is valueless
+  // elsewhere; it's still data for now playing, the year page, Backloggd).
+  // Essay cards and the subject page show the sky and the rating, the rating
+  // at the foot. The sky still tells finished (a moon) from not.
+  const spineHtml = (slug, status, group, rating = "", rung = "", words = true) =>
+    hasShelf(group)
+      ? `<span class="spine b-${status}${words ? "" : " no-status"}" style="background-image:url(/img/sky/spine/${slug}.png)">` +
+        (rating ? `<span class="spine-rating rung-${rung}">${escapeHtml(rating)}</span>` : "") +
+        (words ? `<span class="spine-word">${statusWord(status, group)}</span>` : "") + `</span>`
+      : "";
+  eleventyConfig.addFilter("spine", (slug, status, group, rating, rung, words = true) => spineHtml(slug, status, group, rating, rung, words));
 
   // Tags are a curated VIEW over several subjects — /t/final-fantasy/ gathers
   // every fragment ever written about any Final Fantasy game onto one page.
@@ -1988,6 +2139,10 @@ export default function (eleventyConfig) {
     // holds a "/", so the folders can't collide; tag chips get one too.
     skyFiles.set(`img/sky/${slug}.png`, encodePng(big.px, big.w, big.h, 4));
     skyFiles.set(`img/sky/chip/${slug}.png`, encodePng(chip.px, chip.w, chip.h, 4));
+    // The spine (2026-11-19, aurora.js pixelSpine): a slice of the big sky,
+    // down the left of every cover that shows a status. spineHtml names it.
+    const spine = pixelSpine(big);
+    skyFiles.set(`img/sky/spine/${slug}.png`, encodePng(spine.px, spine.w, spine.h, 4));
     return {
       skyUrl: `/img/sky/${slug}.png`,
       chipUrl: `/img/sky/chip/${slug}.png`,
@@ -2145,14 +2300,47 @@ export default function (eleventyConfig) {
   });
 
   const skyUrls = new Map(); // slug -> {skyUrl, chipUrl}, for linkSubjects
+  // slug -> { title, stats, released }: whole-run stats for every subject with
+  // a day written, filled by the fan-out, read at render time by skyTag and
+  // subjectBack (2026-11-16). Live in the static sense: every nightly build
+  // recomputes them, so a cover on an old post shows today's totals.
+  const backs = new Map();
+  // A post cover's back (compact: no title), and a popover title for the
+  // phone, where the cover is too small to turn over (base.njk's script).
+  // A post's rating lives on its cover's back (2026-11-19). On the page
+  // itself status and rating were either redundant (a new section is nearly
+  // always "active" and "pending") or anachronistic (an old post wore today's
+  // status, so "just got to Junon" read "completed"). The status was on the
+  // back for a day and came off: Hat, "status is valueless" on a post. The
+  // rating is muted, silver for favorite, gold for canon, and only where the
+  // group has a canon.
+  const coverMarks = (slug) => {
+    const meta = subjects[slug] ?? {};
+    const grp = groupOf(meta);
+    let out = "";
+    if (hasCanon(grp)) {
+      const r = canonSlugsAll.has(slug) ? null : ratingOf(slug, meta);
+      const [rw, rk] = canonSlugsAll.has(slug) ? ["canon", "canon"] : r ? [r.title, r.slug] : ["pending", "pending"];
+      // Set like the back's stats, the word over a small "rating" label, so
+      // it says what it is; unrated is "–", as an empty stat is.
+      out += `<span class="bk-rating rung-${rk}"><b>${rk === "pending" ? "–" : escapeHtml(rw)}</b>rating</span>`;
+    }
+    return out ? `<span class="bk-marks">${out}</span>` : "";
+  };
+  const coverBack = (slug) => {
+    const b = backs.get(slug);
+    return b ? cardBackHtml({ stats: b.stats, grid: weeksGrid(b.stats, POST_WEEKS), released: b.released, marks: coverMarks(slug) }) : "";
+  };
 
   // `cover` is the cover file to show, the subject's own unless a face
   // names another (see faces below).
   const skyTag = (slug, status, cover = slug) => {
     const art = skyUrls.get(slug);
     if (!art) return '<span class="sky sky-blank" aria-hidden="true"></span>';
-    // A covered subject shows its cover here instead of its sky. Status is
-    // the badge sitting beside the heading, not anything in the art.
+    // A covered subject shows its cover here instead of its sky; its status
+    // and rating are on the cover's back (coverBack, 2026-11-19; a badge
+    // beside the heading until then). An uncovered one shows its sky, which
+    // carries the status itself.
     //
     // Background image, not <img>, for the same reason the sky is one: an img
     // carries intrinsic height and would drive the row instead of being driven
@@ -2165,9 +2353,14 @@ export default function (eleventyConfig) {
       // skipped by the keyboard, present for the mouse.
       const stem = coverUrls.has(cover) ? cover : slug;
       const box = coverBoxOf(stem, fitOf(slug));
+      // The flip card's back (2026-11-16, Hat: from any post you should see
+      // how much he's written about the game). A face shows its subject's
+      // numbers: the section files to that subject's page.
+      const back = coverBack(slug);
+      const title = back ? ` data-title="${escapeHtml(backs.get(slug).title)}"` : "";
       return (
-        `<a class="sky sky-cover${box ? " sky-box" : ""}${coverPixels.has(stem) ? " sky-pixel" : ""}" href="${subjectHref(slug)}" ` +
-        `style="background-image:url(${coverUrl})" aria-hidden="true" tabindex="-1"></a>`
+        `<a class="sky sky-cover${box ? " sky-box" : ""}${coverPixels.has(stem) ? " sky-pixel" : ""}${back ? " has-back" : ""}" href="${subjectHref(slug)}" ` +
+        `style="background-image:url(${coverUrl})"${title} aria-hidden="true" tabindex="-1">${back ? `<span class="flip-hint"><span>flip</span></span>${back}` : ""}</a>`
       );
     }
     const cls = status === "completed" ? "sky sky-done" : "sky";
@@ -2398,9 +2591,24 @@ export default function (eleventyConfig) {
           return out;
         });
 
+      // Words and pics in each cited subject's own ## section (2026-12-06),
+      // for its card back. Cut at a `---`, as the row is, so an outro after
+      // the last section isn't counted to it; headings resolve as above.
+      const essaySectionStats = {};
+      for (const { heading, body } of splitSections(e.rawInput)) {
+        const { slug: s } = resolveHeading(heading);
+        if (!s || !citedSubjects.includes(s)) continue;
+        const cut = body.findIndex((l) => /^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/.test(l));
+        const text = (cut < 0 ? body : body.slice(0, cut)).join("\n");
+        const t = (essaySectionStats[s] ??= { words: 0, pics: 0 });
+        t.words += text.replace(PIC_RE, " ").split(/\s+/).filter(Boolean).length;
+        t.pics += countPics(text);
+      }
+
       return {
         slug,
         url: `/e/${slug}/`,
+        essaySectionStats,
         title: titleText(e.data.title) || stem,
         date: e.date,
         inputPath: e.inputPath, // the feed's shipped.json key
@@ -2568,6 +2776,12 @@ export default function (eleventyConfig) {
         .filter(Boolean)
         .sort((a, b) => a - b)
         .at(-1);
+      // Now Playing's recency: the same, minus roundup essays (ROUNDUP_SUBJECTS).
+      const nowWrote = [fragments.at(-1)?.date,
+        essays.filter((e) => e.citedSubjects.length <= ROUNDUP_SUBJECTS).at(-1)?.date]
+        .filter(Boolean)
+        .sort((a, b) => a - b)
+        .at(-1);
       const tier = tierOf(lastWrote ?? null);
       const art = registerSky(slug, meta, tier);
       skyUrls.set(slug, art);
@@ -2579,8 +2793,16 @@ export default function (eleventyConfig) {
         replays: meta?.replays ?? [],
         rating: ratingOf(slug, meta),
         whyOf,
+        // Only where a subject can be active and shelved: not a league, a
+        // film (watched or not) or a board game in the collection.
+        status: meta?.status ?? null,
+        auto: meta?.status && meta.status !== "owned" && !GROUP.get(groupOf(meta))?.statuses?.length,
       });
       const toc = subjectToc(stream);
+      const stats = subjectStats(fragments, essays.map((e) => ({
+        date: e.date, ...(e.essaySectionStats?.[slug] ?? {}),
+      })));
+      if (stats.days || stats.essays) backs.set(slug, { title: meta?.title ?? slug, stats, released: meta?.released ?? null });
       for (const card of stream) {
         if (card.kind !== "finish" || card.cls !== "completed") continue;
         const rel = `img/fireworks/${card.k}.png`;
@@ -2606,15 +2828,16 @@ export default function (eleventyConfig) {
         // subject registered but never yet written about, which the sort pushes
         // to the back rather than jumbling among the dated ones.
         lastWrote: lastWrote ?? null,
+        nowWrote: nowWrote ?? null,
         litDays: litStrip(slug, [
           ...fragments,
           // An essay day is a big day: straight to the ray cap.
           ...essays.map((e) => ({ date: e.date, words: 1000 })),
         ], meta?.status ?? "active"),
         // Whole-run stats (see subjectStats); the year page scopes its own.
-        stats: subjectStats(fragments, essays),
+        stats,
         // The flip card's weeks grid, whole run.
-        grid: weeksGrid(subjectStats(fragments, essays)),
+        grid: weeksGrid(stats),
         stream,
         toc,
         canon: canonSlugsAll.has(slug),
@@ -2925,6 +3148,7 @@ export default function (eleventyConfig) {
   // pages exist.
   const pageClashes = (api) => {
     const bases = new Set([
+      "/", // the home stream's /page-N/ (index.njk, 2026-11-26)
       ...LIVE.flatMap((g) => [g.urls.home, g.urls.log]),
       ...buildTagPages(api).map((t) => `/t/${t.slug}/`),
       ...buildRatingPages(api).map((r) => `/r/${r.slug}/`),
@@ -2946,7 +3170,8 @@ export default function (eleventyConfig) {
   };
   eleventyConfig.addCollection("groupPagesPaged", (api) => {
     pageClashes(api);
-    return pagedViews(buildGroupPages(api), "stream", (g) => g.urls.home);
+    // A shelf group's /<group>/ is its shelf (viewUrls), so no group page.
+    return pagedViews(buildGroupPages(api).filter((g) => !g.hasShelf), "stream", (g) => g.urls.home);
   });
   eleventyConfig.addCollection("groupLogPagesPaged", (api) =>
     pagedViews(buildGroupPages(api).filter((g) => g.log.length), "log", (g) => g.urls.log));
@@ -3222,18 +3447,19 @@ export default function (eleventyConfig) {
       const meta = subjects[slug] ?? {};
       const title = face || meta.title ? escapeHtml(headingTitle(slug, face)) : inner;
       const status = meta.status ?? "active";
-      // A status chip only where the group has a shelf: a bandless subject
-      // (Aurora Watch, a league) has no status to show.
-      const badge = hasShelf(groupOf(meta))
-        ? `<span class="badge b-${status}">${status}</span>` : "";
+      // The heading is the title alone (2026-11-19). It was title + a tinted
+      // status badge, which read as an issue tracker's label, and the status
+      // on a post was redundant or out of date; it lives on the cover's back
+      // now (coverBack), and on the shelf and the subject page.
       const head =
         `<h2 class="frag-head"${attrs}${id}>` +
         `<a class="frag-subject" href="${subjectHref(slug)}">${title}</a>` +
-        badge +
         `</h2>`;
 
+      // A margin note opens on its bookmark card (2026-12-05), not a bare link.
+      const body = GROUP.get(groupOf(meta))?.layout === "marginalia" ? marginBody(rest) : rest;
       const cover = face?.cover ?? slug;
-      out.push(wrapFragment(skyTag(slug, status, cover), head + rest, coverBoxOf(coverUrls.has(cover) ? cover : slug, fitOf(slug))));
+      out.push(wrapFragment(skyTag(slug, status, cover), head + body, coverBoxOf(coverUrls.has(cover) ? cover : slug, fitOf(slug))));
     }
     return out.join("");
   };
@@ -3268,6 +3494,14 @@ export default function (eleventyConfig) {
   // generated-tile fallback, same completed crop. The --box ratio goes on the
   // .frag, as wrapFragment does — the template reads it off the subject.
   // `face` is a fragment's face, when it wore one: its cover instead.
+  // An essay card's back (2026-11-16): the shelf's full back, title and all.
+  // A filter rather than a field on the card because essays build before the
+  // fan-out fills `backs`; templates render after both.
+  eleventyConfig.addFilter("subjectBack", (slug) => {
+    const b = backs.get(slug);
+    return b ? cardBackHtml({ title: b.title, stats: b.stats, grid: weeksGrid(b.stats), released: b.released }) : "";
+  });
+
   eleventyConfig.addFilter("subjectSky", (slug, face) =>
     skyTag(slug, subjects[slug]?.status ?? "active", face?.cover ?? slug),
   );
@@ -3313,7 +3547,7 @@ export default function (eleventyConfig) {
   //
   // Two renderings of one markup, and the difference between them is the whole
   // point:
-  //   site — a blurred span, revealed by focus
+  //   site — a fixed ??? tag, revealed by focus
   //   feed — cut out entirely. A feed reader applies none of this site's CSS,
   //          and every reader sanitises unknown markup differently — several
   //          strip a wrapper and keep its contents, which fails OPEN and does
@@ -3354,16 +3588,34 @@ export default function (eleventyConfig) {
       .join("");
 
   // tabindex is what makes the span focusable, and focus is what reveals it —
-  // click or tab, and the site stays at zero JavaScript. The blur is visual
-  // only: a screen reader reads the words straight through, so a hidden
-  // "spoiler:" label goes first, giving a listener the same warning the blur
-  // gives a reader, and the moment to skip ahead.
+  // click or tab, and the site stays at zero JavaScript. Shut, the words are
+  // hidden the .sr-only way (2026-12-04, the ??? tag; a blur until then), so
+  // a screen reader still reads them straight through: a hidden "spoiler:"
+  // label goes first, giving a listener the same warning the tag gives a
+  // reader, and the moment to skip ahead. .spoiler-words is the handle the
+  // CSS hides by.
+  // A paragraph that is one spoiler and nothing else, and a run of them
+  // (2026-12-15, second-opinion 05c F7): a run of spoiler paragraphs was a
+  // stack of identical ??? tags, one tap each, and read as an interface stuck
+  // half-loaded (the 12-14 daily had four). A run becomes ONE block tag that
+  // opens to all its paragraphs. A spoiler inside running prose stays inline.
+  const WHOLE_SPOILER_P =
+    /<p><span class="spoiler" tabindex="0"><span class="sr-only">spoiler: <\/span><span class="spoiler-words">((?:(?!<\/p>|class="spoiler")[\s\S])*?)<\/span><\/span><\/p>/g;
+  const SPOILER_RUN = new RegExp(`(?:${WHOLE_SPOILER_P.source}\\s*)+`, "g");
+  const groupSpoilerParas = (s) =>
+    s.replace(SPOILER_RUN, (run) => {
+      const paras = [...run.matchAll(WHOLE_SPOILER_P)].map((m) => `<p>${m[1]}</p>`);
+      return `<div class="spoiler spoiler-block" tabindex="0"><span class="sr-only">spoiler: </span><div class="spoiler-words">${paras.join("\n")}</div></div>\n`;
+    });
+
   const revealSpoilers = (html) =>
     outsideCode(html, (s) =>
-      s.replace(
-        SPOILER,
-        (_m, inner) =>
-          `<span class="spoiler" tabindex="0"><span class="sr-only">spoiler: </span>${inner}</span>`,
+      groupSpoilerParas(
+        s.replace(
+          SPOILER,
+          (_m, inner) =>
+            `<span class="spoiler" tabindex="0"><span class="sr-only">spoiler: </span><span class="spoiler-words">${inner}</span></span>`,
+        ),
       ),
     );
 
@@ -3545,6 +3797,27 @@ export default function (eleventyConfig) {
       source: { url: m[1], titleHtml: m[2] },
       noteHtml: (rest ? `<p>${rest}</p>` : "") + html.slice(m[0].length),
     };
+  };
+
+  // The bookmark card (2026-12-05): the post a margin note is about, as a
+  // framed box (the asides' stepped window) with its site's domain and a ↗
+  // over the title, so the note reads as answering something from elsewhere.
+  // The daily and /margin/ both open on it; on /margin/ it replaced the
+  // "Thoughts on: <title> ↗" line, which doubled up on titles that already
+  // say "Thoughts on". An h-cite inside the post's h-entry; its url is
+  // implied from the <a>. The feed keeps the bare link.
+  const marginHost = (url) => {
+    try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return ""; }
+  };
+  const marginCard = (source) => source
+    ? `<a class="margin-card h-cite" href="${source.url}">` +
+      `<span class="margin-card-site"><span class="margin-card-host">${escapeHtml(marginHost(source.url))}</span><span class="margin-card-arrow" aria-hidden="true">↗</span></span>` +
+      `<span class="margin-card-title p-name">${source.titleHtml}</span></a>`
+    : "";
+  eleventyConfig.addFilter("marginCard", marginCard);
+  const marginBody = (html) => {
+    const { source, noteHtml } = marginOf(html);
+    return source ? marginCard(source) + noteHtml : html;
   };
 
   // Reply by email (2026-11-13): `reply_email:` in site.yaml, blank hides it.

@@ -8,7 +8,7 @@ pagination:
 navView: log
 permalink: "{{ group.pager.url }}"
 eleventyComputed:
-  title: "Log: {{ group.label }}{% if group.pager.number > 1 %}, page {{ group.pager.number }}{% endif %}"
+  title: "Posts: {{ group.label }}{% if group.pager.number > 1 %}, page {{ group.pager.number }}{% endif %}"
 ---
 {#- A medium's log (2026-10-25): the dailies filtered down to one group.
     Hat: "if someone wants to filter the dailies down to that media". A day
@@ -16,7 +16,7 @@ eleventyComputed:
     medium's subjects, newest first, not whole posts. The way back to the
     whole stream is the wordmark, or "every post →" here (the archive). -#}
 {%- set view = {
-  title: "Log · " + group.label,
+  title: "Posts · " + group.label,
   description: null,
   members: [],
   entries: group.log,

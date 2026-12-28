@@ -10,7 +10,9 @@ groups:
       - canon
       - shelf
     covers: steamgriddb
-    now_playing: status
+    status_words:
+      backlog: considering
+    now_playing: recent
     color: "#9bd8f3"
   tabletop:
     noun: tabletop game
@@ -20,7 +22,7 @@ groups:
       - shelf
     covers: bgg
     cover_fit: true
-    now_playing: status
+    now_playing: recent
     color: "#ecafaf"
     aliases:
       - boardgames
@@ -44,7 +46,7 @@ groups:
       - canon
       - shelf
     covers: tmdb-tv
-    now_playing: status
+    now_playing: recent
     color: "#a4a9db"
   books:
     noun: book
@@ -52,7 +54,7 @@ groups:
       - canon
       - shelf
     covers: hardcover
-    now_playing: status
+    now_playing: recent
     color: "#a2d6b3"
   site:
     label: site

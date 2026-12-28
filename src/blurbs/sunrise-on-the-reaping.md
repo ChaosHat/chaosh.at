@@ -1,0 +1,1 @@
+This movie was fine! I think it's the kind of thing that someone would enjoy more if they had more context and were more engrossed in the setting but that person is not me. I've read and watched the first book/movie, and maybe saw the second movie? 

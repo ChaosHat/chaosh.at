@@ -1,6 +1,10 @@
 - name: Adri's Headspace
   url: https://adriannatchalla.gay/
   button: /img/buttons/adris-headspace.gif
+- name: Obsidian Moonshine
+  url: https://obsidianmoonshine.com/
+  button: /img/buttons/obsidian-moonshine.png
+  blogroll: true
 - name: What the Fran
   url: https://francescrossley.com/
   note: Frances Rossley, daily on books, TTRPG homebrew and the old web

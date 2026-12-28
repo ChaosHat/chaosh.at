@@ -12,7 +12,7 @@ eleventyComputed:
     each entry's date under them, the finish cards too (subjectToc). Wide
     screens only; narrower, the .day-toc bar under the header. -#}
 {% if subject.toc %}
-<nav class="rail" aria-label="On this page"><div class="rail-inner">
+<nav class="rail" aria-label="On this page"><div class="rail-inner"><span class="rail-cap" aria-hidden="true">on this page</span>
   {% for m in subject.toc %}
   <div class="rail-day">
     <a class="rail-row rail-row-day" href="#{{ m.id }}"><span class="rail-label">{{ m.label }}</span><span class="rail-tick"></span></a>
@@ -32,16 +32,13 @@ eleventyComputed:
         column, so the two kinds of page read at one width (style.css, the
         margin column). Below 58rem it stays the cover beside the title. -#}
     {%- if subject.coverUrl %}
-    <span class="sky sky-cover{% if subject.coverBox %} sky-box{% endif %}{% if subject.coverPixel %} sky-pixel{% endif %}" style="background-image:url({{ subject.coverUrl }}){% if subject.coverBox %};--box:{{ subject.coverBox }}{% endif %}" aria-hidden="true"></span>
+    {%- set spined = groupInfo[subject.group] and groupInfo[subject.group].hasShelf %}
+    <span class="sky sky-cover{% if subject.coverBox %} sky-box{% endif %}{% if subject.coverPixel %} sky-pixel{% endif %}{% if spined %} has-spine{% endif %}" style="background-image:url({{ subject.coverUrl }}){% if subject.coverBox %};--box:{{ subject.coverBox }}{% endif %}" aria-hidden="true">{#- Sky alone: the rating is the linked chip beside the title, and the page shows no status (the shelf is the one place that does, 2026-11-19). -#}{% if spined %}{{ subject.slug | spine(subject.status, subject.group, "", "", false) | safe }}{% endif %}</span>
     {%- else %}
     <span class="sky" style="background-image:url({{ subject.skyUrl }})" aria-hidden="true"></span>
     {%- endif %}
     <div>
-      {#- The way from a subject back to its group (2026-11-03): for a
-          demoted group's subject the only path to its canon and shelf, which
-          hang off the group's page. -#}
       {%- set g = groupInfo[subject.group] %}
-      {% if g %}<a class="group-link" href="{{ g.urls.home }}">{{ g.label }} ›</a>{% endif %}
       <h1>{{ subject.title }}</h1>
       {#- One square per day written about, long gaps folded into a labelled
           break, running on to today on active subjects. See foldStrip. -#}
@@ -52,17 +49,20 @@ eleventyComputed:
       {% endif %}
       {#- The chips follow the group's bands: status where it has a shelf,
           the verdict where it has a canon. A bandless subject (Aurora
-          Watch, a league) has neither, and the row goes unless it has tags. -#}
-      {%- set isMedium = g and (g.hasShelf or g.hasCanon) %}
-      {% if isMedium or subject.tags | length %}
+          Watch, a league) has neither, and keeps the row for its group link. -#}
+      {% if g or subject.tags | length %}
       <p class="subject-meta">
+        {#- The way from a subject back to its group (2026-11-03): for a
+            demoted group's subject the only path to its canon and shelf, which
+            hang off the group's page. Leads the meta row since 2026-12-05; it
+            was an 8px line over the title. -#}
+        {% if g %}<a class="group-link" href="{{ g.urls.home }}">‹ {{ g.label }}</a>{% endif %}
         {#- Canon is the top rung, but it leads the row and goes gold, and it
             links to /canon/ — the ten, their history, the essays about them
             — rather than to the bare /r/canon/ view. -#}
         {% if subject.canon %}<a class="badge badge-g b-canon" href="{{ g.urls.canon if g else '/canon/' }}">canon</a>{% endif %}
-        {% if g and g.hasShelf %}
-        <span class="badge b-{{ subject.status }}">{{ subject.status | statusWord(subject.group) }}</span>
-        {% endif %}
+        {#- No status here since 2026-11-19: the shelf is the one place the
+            site shows one. (It was a tinted badge in this row until then.) -#}
         {% if g and g.hasCanon %}
         {#- The rating, as a chip linking to its rung's view — every game
             rated the same word, which is how the word calibrates itself. A
@@ -131,7 +131,7 @@ eleventyComputed:
       <a class="essay-title" href="{{ essay.url }}">{{ essay.title }}</a>
       <a class="fragment-date" href="{{ essay.url }}">{{ essay.date | readableDate }}</a>
       <p class="tag-essay">{{ essay.blurb }}</p>
-      <a class="more" href="{{ essay.url }}">read →</a>
+      <a class="more" href="{{ essay.url }}">read</a>
     </div>
     {% endfor %}
   </section>

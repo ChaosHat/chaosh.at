@@ -1,0 +1,1 @@
+I really liked how good of a job the movie did instantly putting Paul on the other side of villainy here and getting across how potentially unhinged and crazed he'd become. An omnipotent ruler is a real recipe for oppression via "only I know how to get us through the tumult" and this shows how. 

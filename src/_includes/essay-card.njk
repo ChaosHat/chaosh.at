@@ -1,0 +1,30 @@
+{#- The essay's shelf card (essay.njk), shared with the home stream's essay
+    entry since 2026-12-15 (second-opinion 05c F9): the stream's lede gets
+    its card in the art column, as every daily gets its cover. -#}
+  {% macro card(c) %}
+  {%- set bk = c.slug | subjectBack %}
+  <a class="essay-card shelf-card{% if bk %} has-back{% endif %}{% if c.canon %} is-canon{% elif c.rating and c.rating.slug == "favorite" %} is-favorite{% endif %}" href="/s/{{ c.slug }}/">
+    {% if bk %}<span class="flip-hint" aria-hidden="true"><span>flip</span></span>{% endif %}
+    <span class="shelf-art{% if c.shelf %} has-spine{% endif %}">
+      {#- The rating rides the spine with the status where the group has both
+          (as on the shelf); a canon-only group keeps its verdict cell. -#}
+      {%- if c.ratable %}{% if c.canon %}{% set rw = "canon" %}{% set rk = "canon" %}
+      {%- elif c.rating %}{% set rw = c.rating.title %}{% set rk = c.rating.slug %}
+      {%- else %}{% set rw = "" %}{% set rk = "" %}{% endif %}
+      {%- else %}{% set rw = "" %}{% set rk = "" %}{% endif %}
+      {% if c.shelf %}{{ c.slug | spine(c.status, c.group, rw, rk, false) | safe }}{% endif %}
+      {% if c.coverUrl %}
+      <img class="shelf-cover{% if c.coverBox %} is-box{% endif %}{% if c.coverPixel %} is-pixel{% endif %}" src="{{ c.coverUrl }}" alt="{{ c.title }} cover art" decoding="async">
+      {% else %}
+      <span class="sky" style="background-image:url({{ c.skyUrl }})" aria-hidden="true"></span>
+      {% endif %}
+    </span>
+    {#- The marks follow the group's bands: a status spine where it has a
+        shelf (above), a verdict cell where it has a canon, the cover alone
+        where it has neither. -#}
+    {% if c.ratable and not c.shelf %}{% if c.canon %}<span class="cell rating badge-g b-canon">canon</span>
+    {% elif c.rating %}<span class="cell rating r-{{ c.rating.slug }}">{{ c.rating.title }}</span>
+    {% else %}<span class="cell rating r-pending">pending</span>{% endif %}{% endif %}
+    {{ bk | safe }}
+  </a>
+  {% endmacro %}

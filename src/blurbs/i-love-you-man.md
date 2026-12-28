@@ -1,0 +1,1 @@
+This movie, while being dumb, touches on the importance of male friendship in a way that feels modern and relatable and I think that's pretty awesome. 

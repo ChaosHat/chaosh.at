@@ -401,7 +401,12 @@ body:not(.wide) main::before {
   position: absolute;
   z-index: -1;
   inset: -1rem -1.25rem;
-  background: var(--smoke);
+  /* Darker than --smoke (2026-12-15, second-opinion 05c F10): at 0.78 the
+     page stars still showed between the lines; at 0.88 they're nearly gone
+     and the column still reads as glass. Mocked 0.78 / 0.88 / 0.95; 0.95
+     blacked out every star below the header on a phone. The other smoked
+     boxes keep --smoke. */
+  background: rgb(10 12 24 / 0.88);
   pointer-events: none;
   /* The glass comes up out of the sky rather than starting on a line
      (2026-11-04). The masthead's light now runs ~80px past its sky
@@ -425,21 +430,18 @@ a { color: var(--accent); }
 
 img { max-width: 100%; height: auto; }
 
-/* Scene break: pixel dashes masking an aurora gradient, dissolving both ends.
-   Spectrum runs the status palette but reads as sky, not semantics. */
+/* Scene break: a pixel ornament, two twinkles and a star (scene-break.svg,
+   25×7 art px at ×3), in the day's --frame, centred (2026-11-19, the
+   de-default pass). At ×2 in --muted it passed for more page stars. It was
+   a dashed rule in a status-colour gradient fading out at both ends, the
+   stock "fancy divider". */
 hr {
   border: 0;
-  height: 2px;
-  margin: 35px 0;
-  background: linear-gradient(90deg,
-    transparent,
-    var(--st-active) 18%,
-    var(--st-completed) 42%,
-    var(--st-shelved) 62%,
-    var(--st-incomplete) 82%,
-    transparent);
-  -webkit-mask: repeating-linear-gradient(to right, #000 0 6px, transparent 6px 8px);
-  mask: repeating-linear-gradient(to right, #000 0 6px, transparent 6px 8px);
+  height: 21px;
+  margin: 32px 0;
+  background: var(--frame);
+  -webkit-mask: url("/img/icons/scene-break.svg") center / 75px 21px no-repeat;
+  mask: url("/img/icons/scene-break.svg") center / 75px 21px no-repeat;
 }
 
 h1, h2, h3 { line-height: 1.25; }
@@ -504,13 +506,25 @@ h1,
      shelf and essay cards, covers, figures. outline paints over content, so
      the inset line would be drawn across the art. */
 
+/* Asides took the windows' staircase on 2026-11-19 (the de-default pass,
+   finished): the outer ring in --frame and the inner keyline in --dim, each
+   a stepped overlay (::after, ::before), the box cut to the outer
+   staircase. Was a square 2px border, a square outline 4px inside it and a
+   --ring shadow (lost to the clip, as on the covers). The 2px the border
+   took is padding now (.aside below). */
 .aside {
+  position: relative;
   background: var(--fill);
-  border: 2px solid var(--frame);
-  outline: 2px solid var(--dim);
-  outline-offset: -6px;
-  box-shadow: 0 0 0 2px var(--ring);
+  clip-path: var(--px-out);
 }
+.aside::after,
+.aside::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+.aside::after { inset: 0; background: var(--frame); clip-path: var(--px-win-ring); }
+.aside::before { inset: 4px; background: var(--dim); clip-path: var(--px-win-ring); }
 
 /* The boxes that sit over the sky — the furniture strips, and the intro until
    it moved to the footer (2026-11-02) — which the masthead and the page
@@ -708,20 +722,68 @@ figure,
   .now-item:last-child { padding-right: 2rem; }
 }
 
+/* Open (2026-11-21, the script in base.njk): when the row doesn't fit,
+   the label is a button, ▶ before it like the day's contents, turning to ▼.
+   Open, the row wraps with no fade and the label sits on its first line. */
+.now-toggle {
+  display: flex; align-items: center; gap: 6px;
+  margin: 0; padding: 0; border: 0; background: none;
+  cursor: pointer;
+}
+.now-toggle::before {
+  content: ""; flex: none; width: 12px; height: 12px;
+  background: currentColor;
+  -webkit-mask: url("/img/icons/cursor.svg") center / 12px 12px no-repeat;
+  mask: url("/img/icons/cursor.svg") center / 12px 12px no-repeat;
+}
+.now-toggle:hover, .now-toggle:focus-visible { color: var(--ink); }
+.now-count { color: var(--muted); } /* the label's own 16px (Hat, 2026-11-21; 8px was too faint) */
+.now-count::before { content: "("; }
+.now-count::after { content: ")"; }
+.now-toggle:focus-visible { outline: 1px dotted currentColor; outline-offset: 3px; }
+.now.open { align-items: flex-start; }
+.now.open .now-toggle { margin-top: 4px; } /* (24px item − 16px label) / 2 */
+.now.open .now-toggle::before { transform: rotate(90deg); }
+.now.open .now-items {
+  flex-wrap: wrap;
+  overflow: visible;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.now .now-items.sliding { overflow: hidden; }
+/* On a phone, open, the list goes under the label at full width and a long
+   title wraps: beside the label it had ~180px and the phone row's flex: none
+   ran Zelda off the panel. */
+@media (max-width: 34rem) {
+  .now.open { flex-direction: column; gap: 10px; }
+  .now.open .now-toggle { margin-top: 0; }
+  .now.open .now-items { width: 100%; }
+  .now.open .now-item { flex: 0 1 auto; min-width: 0; }
+  .now.open .now-item:last-child { padding-right: 0; }
+  .now.open .now-item:not(:has(.mico)) { padding-left: 32px; } /* under its group's icon: 24px + the 8px gap */
+}
+
 /* ------------------------------------------------------- badges and tags */
 
+/* Status and rating are words, not chips (2026-11-19, the de-default pass,
+   finishing what 11-19's status pass began on the timeline bars): the badge
+   is its icon and word in the status hue, the rating its word, a tag its
+   #word; no wash, no 1px box. A box hugging a word was the stock part. */
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 5px 7px;
   font: 8px/1 var(--pixel);
   color: var(--c);
-  background: color-mix(in srgb, var(--c) 15%, transparent);
-  border: 1px solid color-mix(in srgb, var(--c) 42%, transparent);
 }
 
-/* Status icons (2026-10-19), in place of the 4px dot: pixelarticons (MIT,
+/* Status icons redrawn for the site 2026-11-19 (src/img/icons/*.svg, each
+   with its grid in a comment), on the canon star's 12px grid in place of the
+   pixelarticons below: active, shelved, incomplete and completed are one sky
+   (sun, sun clouded over, sunset, moon), backlog a ? block, owned a meeple.
+   They mostly sit on the spine now (the end of this file); the badge is left
+   on the timeline cards and the canon link.
+   Was: status icons (2026-10-19), in place of the 4px dot: pixelarticons (MIT,
    src/img/icons/LICENSE-pixelarticons.txt), drawn on a 12px lattice with
    2-unit pixels in a 24 viewBox, so at 12px one icon pixel is one device
    pixel, the 8px text's own scale. A mask in currentColor, so each takes
@@ -765,29 +827,24 @@ figure,
 .rating {
   display: inline-flex;
   align-items: center;
-  padding: 5px 7px;
   font: 8px/1 var(--pixel);
   white-space: nowrap;
   text-decoration: none;
-  color: var(--muted);
-  background: transparent;
-  border: 1px solid color-mix(in srgb, var(--muted) 45%, transparent);
+  color: var(--ink);
 }
 
 a.rating:hover,
-a.rating:focus-visible { color: var(--ink); border-color: var(--muted); }
+a.rating:focus-visible,
+a.badge:hover,
+a.badge:focus-visible { text-decoration: underline; text-underline-offset: 3px; outline: none; }
 
-.r-favorite { color: var(--silver); border-color: color-mix(in srgb, var(--silver) 55%, transparent); }
+.r-favorite { color: var(--silver); }
 
 /* Pending is a placeholder, not a fifth rung: dimmer and dashed, so it reads
    as "nothing here yet" rather than as a verdict called "pending". Rendered
    rather than omitted because a blank cell beside a filled neighbour reads as
    a field somebody forgot. */
-.r-pending {
-  color: color-mix(in srgb, var(--muted) 55%, transparent);
-  border-style: dashed;
-  border-color: color-mix(in srgb, var(--muted) 30%, transparent);
-}
+.r-pending { color: color-mix(in srgb, var(--muted) 55%, transparent); }
 
 /* Canon: a gold star, in gold on the word and border as well as the card's
    frame (2026-10-19; was a muted word with a ♥ from a fallback font, since
@@ -807,15 +864,12 @@ a.rating:focus-visible { color: var(--ink); border-color: var(--muted); }
   mask: url("/img/icons/canon.svg") center / 12px 12px no-repeat;
 }
 .badge-g.badge { gap: 0; }
-.rating.b-canon {
-  color: var(--gold);
-  border-color: color-mix(in srgb, var(--gold) 55%, transparent);
-}
+.rating.b-canon { color: var(--gold); }
 
 .tag-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 6px 14px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -823,25 +877,33 @@ a.rating:focus-visible { color: var(--ink); border-color: var(--muted); }
 
 .tag-link {
   display: inline-block;
-  padding: 5px 7px;
-  background: var(--deep);
-  border: 1px solid var(--edge);
-  font: 8px/1 var(--pixel);
+  padding: 2px 0;
+  font: 700 16px/20px var(--pixel-fine);
   color: var(--muted);
   text-decoration: none;
 }
 
 .tag-link:hover,
-.tag-link:focus-visible { color: var(--accent); border-color: var(--accent); }
+.tag-link:focus-visible { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; outline: none; }
 
 /* --------------------------------------------------------- daily stream */
 
 .post-list { list-style: none; margin: 0; padding: 0; }
 
-.post-list > li + li {
-  margin-top: 2.75rem;
-  padding-top: 2.75rem;
-  border-top: 1px solid var(--edge);
+/* Between entries: the hr's scene-break ornament, not a rule (2026-12-04).
+   The 11-19 sweep made this the 2px --dim rule with every other separator;
+   the ornament was kept for hr alone. Using it here too doesn't blur
+   "next day" with "break within a day": the aurora entry head under it
+   marks a new entry. */
+.post-list > li + li { margin-top: 2.75rem; }
+.post-list > li + li::before {
+  content: "";
+  display: block;
+  height: 21px;
+  margin-bottom: 2.75rem;
+  background: var(--frame);
+  -webkit-mask: url("/img/icons/scene-break.svg") center / 75px 21px no-repeat;
+  mask: url("/img/icons/scene-break.svg") center / 75px 21px no-repeat;
 }
 
 .entry-head { margin-bottom: 21px; }
@@ -984,13 +1046,26 @@ figcaption {
    (2026-11-11: column images show a 640px thumbnail; the box still opens
    the full file, from the image's data-full — see base.njk.) */
 main figure img { cursor: zoom-in; }
+/* Stepped like every other window since 2026-11-19: cut to the outer
+   staircase, the ring an ::before over its outer 2px (2px of padding keeps
+   it off the picture). Was a square 2px border. */
 .lightbox {
   max-width: none;
   max-height: none;
-  padding: 0;
-  border: 2px solid var(--frame);
+  padding: 2px;
+  border: 0;
   background: var(--fill);
+  clip-path: var(--px-out);
   cursor: zoom-out;
+}
+.lightbox::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--frame);
+  clip-path: var(--px-win-ring);
+  pointer-events: none;
 }
 .lightbox::backdrop { background: color-mix(in oklab, var(--night) 88%, transparent); }
 .lightbox img {
@@ -1034,7 +1109,7 @@ main figure img { cursor: zoom-in; }
    floats are overridden; they survive only for an image outside one. */
 .aside {
   margin: 1.5rem 0;
-  padding: 14px 18px;
+  padding: 16px 20px;
   font-size: 1rem;
   line-height: 1.5;
 }
@@ -1130,24 +1205,47 @@ blockquote:not(.aside) > :last-child { margin-bottom: 0; }
   font: 400 16px/24px var(--pixel); /* under the 24px post title, not level with it (2026-10-26) */
   text-decoration: none;
   color: var(--ink);
-  border-bottom: 1px solid var(--muted);
+  border-bottom: 2px solid color-mix(in srgb, var(--muted) 55%, transparent);
 }
 
 .frag-subject:hover,
 .frag-subject:focus-visible { color: var(--accent); border-color: var(--accent); }
 
+/* "read the rest", "read", "all posts": the words and the text box's
+   ▼, the mark an RPG dialogue box shows when there's more to read
+   (2026-11-19, the de-default pass). It bobs, the cursor's 0.8s step. Was
+   a 1px bordered box that lit on hover, a stock ghost button; the arrow
+   that ended each label went with it, since the ▼ says the same thing. */
 .more,
 .all-link a {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   margin-top: 18px;
-  padding: 0.5rem 11px;
-  border: 1px solid var(--edge);
-  font: 8px/1 var(--pixel);
+  font: 16px/1 var(--pixel);
+  color: var(--accent);
   text-decoration: none;
 }
-
+.more::after,
+.all-link a::after {
+  content: "";
+  flex: none;
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  -webkit-mask: url("/img/icons/cursor.svg") center / 12px 12px no-repeat;
+  mask: url("/img/icons/cursor.svg") center / 12px 12px no-repeat;
+  transform: rotate(90deg);
+  animation: more-bob 0.8s steps(1) infinite;
+}
+@keyframes more-bob { 50% { transform: rotate(90deg) translateX(2px); } }
 .more:hover,
-.all-link a:hover { border-color: var(--accent); background: var(--deep); }
+.all-link a:hover,
+.more:focus-visible,
+.all-link a:focus-visible { color: var(--ink); }
+.more:focus-visible,
+.all-link a:focus-visible { outline: none; text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) { .more::after, .all-link a::after { animation: none; } }
 
 /* ------------------------------------------------------------ post page */
 
@@ -1156,17 +1254,41 @@ blockquote:not(.aside) > :last-child { margin-bottom: 0; }
 .post-date { margin: 0; font: 400 16px/24px var(--pixel); }
 .post-subdate { margin: 0; font: 16px/24px var(--pixel); color: var(--muted); }
 
-/* Reply by email (2026-11-13): one quiet line in the pixel face, after the
-   writing and before the tags. Muted until hovered, so it reads as an
-   invitation, not a button. */
+/* Reply by email (2026-11-13): one line in the pixel face, after the
+   writing and before the tags. Since 2026-12-04 the link is the address
+   itself in the accent, behind a winged envelope: muted, it read as a label,
+   and a bare mailto does nothing for a webmail reader, who can copy the
+   address instead. Not a framed button, which would outshout the day nav. */
 :is(.post, .essay-page) > .reply-line { clear: both; margin: 2.5rem 0 0; padding-top: 0.5rem; font: 16px/24px var(--pixel); }
 /* In the prose column, between the art and image columns, as the day nav is. */
 @media (min-width: 58rem) {
   .post:not(.essay-page) > .reply-line { margin-left: calc(var(--lcol) + var(--lgap)); }
 }
-.reply-line a { color: var(--muted); text-decoration: none; }
-.reply-line a:hover, .reply-line a:focus-visible { color: var(--accent, inherit); text-decoration: underline; }
-:is(.post, .essay-page) > .reply-line + .post-tags { margin-top: 1rem; }
+.reply-line a { display: inline-flex; align-items: center; gap: 8px; vertical-align: top; color: var(--accent); text-decoration: none; }
+.reply-line a:hover, .reply-line a:focus-visible { text-decoration: underline; }
+/* The envelope (mail-wings.py → img/icons/mail-wings.svg): three 48×25
+   frames, wings up / level / down, shaded by the mask's alpha. 25px tall in a
+   24px line, so the negative margin keeps the line its height. Every 8s it
+   flaps twice — up, level, down, level, 0.2s a frame, lifting on the
+   downstroke; hovered it keeps flapping. Was a 0.12s flicker: too twitchy. */
+.reply-line a::before {
+  content: ""; flex: none; width: 48px; height: 25px; margin: -4px 0; background: currentColor;
+  -webkit-mask: url("/img/icons/mail-wings.svg") 0 0 / 48px 75px no-repeat;
+  mask: url("/img/icons/mail-wings.svg") 0 0 / 48px 75px no-repeat;
+  animation: reply-flap 8s steps(1, end) infinite;
+}
+.reply-line a:is(:hover, :focus-visible)::before { animation: reply-flutter 0.8s steps(1, end) infinite; translate: 0 -2px; }
+@keyframes reply-flap {
+  0%, 77.5%, 87.5%, 100% { -webkit-mask-position: 0 0; mask-position: 0 0; translate: 0 0; }
+  70%, 75%, 80%, 85% { -webkit-mask-position: 0 -25px; mask-position: 0 -25px; translate: 0 -1px; }
+  72.5%, 82.5% { -webkit-mask-position: 0 -50px; mask-position: 0 -50px; translate: 0 -2px; }
+}
+@keyframes reply-flutter {
+  0%, 100% { -webkit-mask-position: 0 0; mask-position: 0 0; }
+  25%, 75% { -webkit-mask-position: 0 -25px; mask-position: 0 -25px; }
+  50% { -webkit-mask-position: 0 -50px; mask-position: 0 -50px; }
+}
+@media (prefers-reduced-motion: reduce) { .reply-line a::before { animation: none !important; } }
 
 .post .frag-head[id], .post h2[id], .post-list .frag-head[id], .post-list > li[id] { scroll-margin-top: 1.5rem; }
 
@@ -1187,42 +1309,70 @@ blockquote:not(.aside) > :last-child { margin-bottom: 0; }
    pixel face, a chevron that turns; open, the sections list in the prose
    face. Chrome animates the open (::details-content + interpolate-size);
    elsewhere it snaps. */
-.day-toc { margin: 1rem 0 0; border-block: 1px solid var(--edge); interpolate-size: allow-keywords; }
+/* A menu window since 2026-11-19 (the de-default pass): the covers' build
+   — the element cut to the outer staircase (--px-out), a ::before ring in
+   --dim on top — on an opaque fill. The ▶ before the label turns to ▼ when
+   it's open, and the open steps rather than eases. Was ruled top and bottom
+   in 1px with a CSS chevron that turned, the count in a tinted chip: a
+   stock accordion. */
+.day-toc {
+  position: relative;
+  margin: 1rem 0 0;
+  background: var(--fill);
+  clip-path: var(--px-out);
+  interpolate-size: allow-keywords;
+}
+.day-toc::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--dim);
+  clip-path: var(--px-win-ring);
+  pointer-events: none;
+}
 .day-toc summary {
-  display: flex; align-items: center; gap: 10px;
-  padding: 10px 2px; list-style: none; cursor: pointer;
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 14px 11px; list-style: none; cursor: pointer;
   font: 16px/20px var(--pixel); color: var(--muted);
 }
 .day-toc summary::-webkit-details-marker { display: none; }
-.day-toc summary::after {
-  content: ""; margin-left: auto; width: 7px; height: 7px;
-  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
-  transform: translateY(-2px) rotate(45deg); transition: transform 0.2s;
+.day-toc summary::before {
+  content: ""; flex: none; width: 12px; height: 12px;
+  background: currentColor;
+  -webkit-mask: url("/img/icons/cursor.svg") center / 12px 12px no-repeat;
+  mask: url("/img/icons/cursor.svg") center / 12px 12px no-repeat;
 }
-.day-toc[open] summary::after { transform: translateY(2px) rotate(-135deg); }
-.day-toc summary:hover, .day-toc summary:focus-visible { color: var(--accent); }
-.day-toc-count {
-  padding: 4px 6px; font: 8px/1 var(--pixel); color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
-}
-.day-toc::details-content { block-size: 0; overflow: hidden; transition: block-size 0.25s ease-out, content-visibility 0.25s allow-discrete; }
+.day-toc[open] summary::before { transform: rotate(90deg); }
+.day-toc summary:hover, .day-toc summary:focus-visible, .day-toc[open] summary { color: var(--ink); }
+.day-toc-count { font: 700 16px/20px var(--pixel-fine); color: var(--muted); }
+.day-toc-count::before { content: "· "; }
+.day-toc::details-content { block-size: 0; overflow: hidden; transition: block-size 0.2s steps(4), content-visibility 0.2s allow-discrete; }
 .day-toc[open]::details-content { block-size: auto; }
-.day-toc ul { list-style: none; margin: 0; padding: 2px 0 12px 12px; }
+.day-toc ul { list-style: none; margin: 0; padding: 0 14px 14px 34px; }
 .day-toc li { margin: 0; }
-.day-toc li a { display: block; padding: 6px 0; font: 17px/22px var(--prose); color: var(--accent); text-decoration: none; }
-.day-toc li a:hover, .day-toc li a:focus-visible { text-decoration: underline; }
+.day-toc li a { position: relative; display: block; padding: 6px 0; font: 17px/22px var(--prose); color: var(--accent); text-decoration: none; }
+/* The cursor hangs in the gutter, under the summary's. */
+.day-toc li a:is(:hover, :focus-visible)::before {
+  content: ""; position: absolute; left: -20px; top: 11px; width: 12px; height: 12px;
+  background: var(--ink);
+  -webkit-mask: url("/img/icons/cursor.svg") center / 12px 12px no-repeat;
+  mask: url("/img/icons/cursor.svg") center / 12px 12px no-repeat;
+}
+.day-toc li a:is(:hover, :focus-visible) { color: var(--ink); outline: none; }
 @media (prefers-reduced-motion: reduce) {
-  .day-toc::details-content, .day-toc summary::after { transition: none; }
+  .day-toc::details-content { transition: none; }
 }
 /* The home page's bar (index.njk): a line per date, its subjects wrapping
    after it with dot separators, the date in the pixel face. Capped at 70vh
    with its own scroll so a heavy week can't run the list off the screen. */
 .home-toc { margin: 0 0 1.5rem; }
-.home-toc ul { max-height: 70vh; overflow-y: auto; padding-left: 2px; }
+.home-toc ul { max-height: 70vh; overflow-y: auto; padding-left: 34px; }
 .home-toc li { padding: 6px 0; font: 17px/24px var(--prose); }
-.home-toc li + li { border-top: 1px dashed color-mix(in srgb, var(--edge) 70%, transparent); }
+.home-toc li + li { border-top: 2px solid var(--dim); }
 .home-toc li a { display: inline; padding: 0; }
+.home-toc li a:is(:hover, :focus-visible)::before { content: none; }
+.home-toc li a:is(:hover, :focus-visible) { text-decoration: underline; }
 /* The dot hangs off the end of the subject before it, so a wrap leaves it at
    a line's end rather than opening the next one. */
 .home-toc li a:not(.home-toc-date):not(:last-child)::after { content: "\00a0\00a0·"; margin-right: 0.5em; color: var(--muted); }
@@ -1251,38 +1401,98 @@ blockquote:not(.aside) > :last-child { margin-bottom: 0; }
     position: sticky; top: 1.5rem; align-self: flex-start;
     max-height: calc(100vh - 3rem); overflow-y: auto; scrollbar-width: none;
     padding: 8px 6px 8px 10px; pointer-events: auto;
-    border: 1px solid transparent;
-    transition: background-color 0.2s, border-color 0.2s;
   }
 }
 .rail-day { padding: 5px 0; }
 .rail-row {
   display: flex; align-items: center; justify-content: flex-end; gap: 10px;
   height: 7px; overflow: hidden; text-decoration: none;
-  transition: height 0.25s ease-out;
+  /* Rows change size at the window's halfway frame, both ways, measured
+     in Firefox frame by frame (2026-11-19): they spread as the line starts
+     to drop (frame 4/6, 0.12s in; the delay on the open rule below) and
+     bunch back as it becomes a line again on the way out (frame 3/6, 0.08s
+     in; this rule's delay, the one a close uses), so the ticks never show
+     spread outside the window. */
+  transition: height 0s 0.08s, min-height 0s 0.08s, padding 0s 0.08s, margin 0s 0.08s;
+  /* height goes to auto, which only Chrome interpolates (interpolate-size);
+     elsewhere it's a discrete change, and a discrete change ignores the
+     delay unless it's allowed to transition (Hat saw the ticks spread on
+     frame 1 in Zen, 2026-11-19). */
+  transition-behavior: allow-discrete;
 }
 .rail-row-day { height: 9px; }
-.rail-tick { flex: none; width: 10px; height: 2px; background: var(--edge); transition: background-color 0.15s, width 0.15s; }
+.rail-tick { flex: none; width: 10px; height: 2px; background: var(--edge); }
+/* Gone while the window draws (2026-12-04, Hat): shown at rest (--open 0)
+   and once it's open (the last frame, with the labels), hidden on the
+   frames between, both ways. */
+.rail-tick { opacity: calc(clamp(0, (0.01 - var(--open)) * 1000, 1) + clamp(0, (var(--open) - 0.95) * 100, 1)); }
 .rail-row-day .rail-tick { width: 18px; background: var(--muted); }
 .rail-row-essay .rail-tick { background: color-mix(in srgb, var(--m-essays) 55%, transparent); }
 .rail-label {
   max-width: 0; opacity: 0;
   text-align: right; color: var(--muted);
-  font: 15px/18px var(--prose);
-  transition: opacity 0.2s, max-width 0s 0.25s;
+  /* The caption face, Pixel Operator Fine Bold at 16/20 (2026-11-19): crisp
+     and nearly as narrow as the 15px Alegreya it replaced. Pixel Operator at
+     16 wrapped every title to two or three lines; at 8 it was too faint. */
+  font: 700 16px/20px var(--pixel-fine);
+  opacity: clamp(0, (var(--open) - 0.95) * 100, 1);
+  transition: max-width 0s 0.24s;
 }
 .rail-row-day .rail-label { font: 16px/20px var(--pixel); color: var(--ink); }
 .rail-kind { display: block; font: 8px/12px var(--pixel); color: var(--m-essays); }
+/* The rail's caption (2026-12-15, second-opinion 05c F6): at rest the ticks
+   alone read as decorative scratches beside the headline, and nothing said
+   they open. Same words as the narrow bar's summary; it stays as the open
+   window's header. aria-hidden: the nav's label already says it. */
+.rail-cap { display: block; margin: 0 0 8px; text-align: right; font: 16px/20px var(--pixel); color: var(--muted); white-space: nowrap;
+  text-shadow: 1px 1px 0 var(--night), -1px 1px 0 var(--night), 1px -1px 0 var(--night), -1px -1px 0 var(--night), 0 2px 0 var(--night); }
 
-/* Open. Labels stagger in by row, like the original. */
-.rail-inner:is(:hover, :focus-within) {
-  background: color-mix(in srgb, var(--night) 92%, transparent);
-  backdrop-filter: blur(8px);
-  border-color: var(--edge);
+/* Open, it's a window that opens like one (2026-11-19, Hat: the flip's
+   "window" animation, from the top): --open steps 0 → 1 in six frames;
+   a line along the top widens leftward out of the tick column (frames
+   1–3), then the window drops (4–6), and the labels show on the last.
+   The fill and the ring are ::before/::after under the rows, sized by
+   width and height rather than scaled, so the 2px ring and its stepped
+   corners stay whole on every frame. The labels keep their width from
+   the first frame (max-width snaps), so the line widens to the window's
+   full width; they hold it 0.24s on the way out. Was a blurred see-through panel with
+   a 1px border that snapped open. */
+@property --open { syntax: "<number>"; inherits: true; initial-value: 0; }
+/* steps(6, jump-start): the first frame lands on the hover itself, where
+   jump-end held 0 for 40ms (a dead frame). Frames run 1/6 … 1 opening,
+   5/6 … 0 closing. */
+.rail-inner { --open: 0; transition: --open 0.24s steps(6, jump-start); }
+/* While it drops (frames 4–6), the spread rows show only inside the window:
+   a mask the window's height, so it uncovers them top to bottom (Hat,
+   2026-11-19: the ticks spread before the window did). A mask, not a
+   clip-path, because a clip also cuts hit-testing, and a pointer low on
+   the ticks would fall outside it mid-drop and loop the open. Before the
+   halfway frame the mask is the whole box. */
+@media (min-width: 85rem) {
+  .rail-inner {
+    --drop: clamp(0, (var(--open) - 0.5) * 1000, 1);
+    -webkit-mask: linear-gradient(#000, #000) 0 0 / 100% calc(100% - (100% - max(8px, max(0, (var(--open) - 0.5) * 2) * 100%)) * var(--drop)) no-repeat;
+    mask: linear-gradient(#000, #000) 0 0 / 100% calc(100% - (100% - max(8px, max(0, (var(--open) - 0.5) * 2) * 100%)) * var(--drop)) no-repeat;
+  }
 }
-.rail-inner:is(:hover, :focus-within) .rail-row { height: auto; min-height: 22px; padding: 2px 0; }
+.rail-inner:is(:hover, :focus-within) { --open: 1; }
+.rail-inner::before,
+.rail-inner::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: -1;
+  width: max(8px, min(1, var(--open) * 2) * 100%);
+  height: max(8px, max(0, (var(--open) - 0.5) * 2) * 100%);
+  opacity: clamp(0, var(--open) * 100, 1);
+  pointer-events: none;
+}
+.rail-inner::before { background: var(--fill); clip-path: var(--px-out); }
+.rail-inner::after { background: var(--dim); clip-path: var(--px-win-ring); }
+.rail-inner:is(:hover, :focus-within) .rail-row { height: auto; min-height: 22px; padding: 2px 0; transition-delay: 0.12s; }
 .rail-inner:is(:hover, :focus-within) .rail-row-day { min-height: 26px; margin-top: 4px; }
-.rail-inner:is(:hover, :focus-within) .rail-label { max-width: 10rem; opacity: 1; transition: opacity 0.2s 0.05s, max-width 0s; }
+.rail-inner:is(:hover, :focus-within) .rail-label { max-width: 10rem; transition: none; }
 
 /* Here. */
 .rail-row:hover .rail-label, .rail-row:focus-visible .rail-label { color: var(--accent); }
@@ -1290,15 +1500,18 @@ blockquote:not(.aside) > :last-child { margin-bottom: 0; }
 .rail-row-day.is-active .rail-tick, .rail-day.is-active .rail-row-day .rail-tick { width: 22px; background: var(--accent); }
 .rail-row.is-active .rail-label, .rail-day.is-active .rail-row-day .rail-label { color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
-  .rail-row, .rail-label, .rail-tick, .rail-inner { transition: none; }
+  .rail-row, .rail-label, .rail-tick, .rail-inner { transition: none !important; }
 }
 
-/* `.post >` outranks `.post > p`, which would otherwise zero the margin. */
-.post > .post-tags {
-  margin-top: 2.5rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--edge);
+/* Under the date (2026-12-05; a footer under the reply line until then,
+   where nobody saw it). The header's own outline keeps it legible on the
+   aurora. */
+.post-head .post-tags { margin-top: 6px; gap: 4px 14px; }
+.post-head .tag-link {
+  color: var(--muted);
+  text-shadow: 1px 1px 0 var(--night), -1px 1px 0 var(--night), 1px -1px 0 var(--night), -1px -1px 0 var(--night), 0 2px 0 var(--night);
 }
+.post-head .tag-link:is(:hover, :focus-visible) { color: var(--accent); }
 
 /* Previous/next day (2026-11-11): the archive row's type (16px pixel, accent
    title, muted date) in a two-sided row; a lone link keeps its own side. On
@@ -1432,7 +1645,6 @@ blockquote:not(.aside) > :last-child { margin-bottom: 0; }
 .essay-row-body > :first-child { margin-top: 0; }
 .essay-row-body > :last-child { margin-bottom: 0; }
 .essay-row + :not(.essay-row) { margin-top: 1.75rem; } /* the outro after a `---` */
-.essay-page .post-tags { clear: both; }
 @media (max-width: 34rem) {
   .essay-row { grid-template-columns: 6rem 1fr; gap: 0 1rem; }
   .essay-row .essay-card { margin: 3px 0 0; }
@@ -1447,7 +1659,7 @@ blockquote:not(.aside) > :last-child { margin-bottom: 0; }
   align-items: baseline;
   gap: 0.75rem;
   padding: 0.5rem 0;
-  border-bottom: 1px solid var(--edge);
+  border-bottom: 2px solid var(--dim);
 }
 
 .archive-list a { font: 16px/24px var(--pixel); text-decoration: none; }
@@ -1462,6 +1674,19 @@ blockquote:not(.aside) > :last-child { margin-bottom: 0; }
   color: var(--muted);
 }
 
+/* The archive by month (2026-11-26): a muted month head over its rows, the
+   day number in a narrow column so titles line up, wrapped lines staying
+   under the title on a phone. An essay's kicker and title are one inline
+   run, or the kicker became a column of its own on a phone. */
+.archive-count { margin: -0.5rem 0 1.5rem; font: 16px/1 var(--pixel); color: var(--muted); }
+.archive-month { margin: 0 0 2rem; }
+.archive-month-head { margin: 0 0 0.25rem; padding-bottom: 0.25rem; font: 16px/24px var(--pixel); color: var(--muted); border-bottom: 2px solid var(--dim); text-transform: lowercase; }
+.archive-month .archive-list > li { padding: 0.35rem 0; border-bottom: 1px solid var(--dim); }
+.archive-day { flex: 0 0 2ch; font: 16px/24px var(--pixel); color: var(--muted); text-align: right; }
+.archive-entry { flex: 1 1 0; min-width: 0; }
+.archive-entry .archive-kind { margin-right: 0.5ch; }
+@media (max-width: 34rem) { .archive-month .archive-list > li { flex-wrap: nowrap; } }
+
 /* The essays index — the archive list wearing chips, since every essay has a
    subject to show its sky. */
 /* The name Hat calls them, under the title the site uses (2026-11-02). */
@@ -1473,7 +1698,7 @@ blockquote:not(.aside) > :last-child { margin-bottom: 0; }
   align-items: center;
   gap: 0.75rem;
   padding: 10px 0;
-  border-bottom: 1px solid var(--edge);
+  border-bottom: 2px solid var(--dim);
 }
 
 .essay-list .sky { width: 24px; }
@@ -1655,36 +1880,64 @@ blockquote:not(.aside) > :last-child { margin-bottom: 0; }
 .cell.is-odd { padding-left: 8px; } /* the chips pad 7px each side */
 
 .shelf-caption { display: block; margin: 9px 0 0; font: 8px/16px var(--pixel); }
+/* The rating line, the caption's first (2026-11-19, shelf.njk): the word
+   alone, muted; silver for favorite and gold with the star for canon, the
+   colours of their cards' frames. Pending is dimmed, a placeholder. */
+.shelf-rating {
+  display: flex;
+  align-items: center;
+  margin: 9px 0 0;
+  font: 8px/16px var(--pixel);
+  color: var(--muted);
+  /* The rating chips' .r-* classes draw a box; the line is the word alone. */
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.shelf-rating.r-favorite { color: var(--silver); }
+.shelf-rating.b-canon { color: var(--gold); }
+.shelf-rating.r-pending { color: color-mix(in srgb, var(--muted) 55%, transparent); }
+.shelf-rating + .shelf-caption { margin-top: 0; }
 
 /* ------------------------------------------------- shelf sort (no script)
 
    Each tile carries a precomputed rank per axis (--o-az and friends, stamped in
-   shelf.njk); the checked radio selects which one `order` reads. Status is the
-   authored DOM order and so needs no rule — which also means the shelf is
+   shelf.njk); the checked radio selects which one `order` reads. Recent is
+   the authored DOM order (since 2026-12-27) and so needs no rule — which also means the shelf is
    correctly sorted before any of this applies, including for a reader whose
    browser lacks :has(). Adding an axis is a rank in shelfRanks, a radio, and one
    line here. */
+.shelf-sorter:has(#sort-status:checked) .shelf-item { order: var(--o-status); }
 .shelf-sorter:has(#sort-az:checked) .shelf-item { order: var(--o-az); }
-.shelf-sorter:has(#sort-recent:checked) .shelf-item { order: var(--o-recent); }
-.shelf-sorter:has(#sort-canon:checked) .shelf-item { order: var(--o-canon); }
 .shelf-sorter:has(#sort-rating:checked) .shelf-item { order: var(--o-rating); }
 
+/* The sort is a menu window, the views window's kind (2026-11-19, the
+   de-default pass): stepped corners, an opaque fill, the ▶ cursor on the
+   sort in force and every word in ink. Its frame is --dim, not the lit
+   --frame: one lit window per screen, the nav's (the 10-31 rule, as now
+   playing). Until 11-19 it was five bordered 8px buttons with the checked
+   one filled in --accent, a stock button group. */
 .shelf-sort {
-  border: 0;
+  --mc: var(--frame);
+  --win-fill-a: 1;
+  --win-frame-a: 1;
+  min-inline-size: 0;
+  width: max-content;
+  max-width: 100%;
   margin: 0 0 22px;
-  padding: 0;
+  border: 0;
+  filter: var(--px-keyline);
+}
+.shelf-sort.win::before { background: var(--dim); }
+.shelf-sort > .win-in {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 9px;
+  align-items: center;
+  gap: 6px 24px;
+  padding: 10px 18px 10px 14px;
+  font: 16px/1 var(--pixel);
 }
-
-.shelf-sort legend {
-  float: left; /* keeps the legend on the flex row rather than above it */
-  padding: 0 10px 0 0;
-  font: 8px/16px var(--pixel);
-  color: var(--muted);
-}
+.shelf-sort-label { color: var(--muted); margin-right: -4px; }
 
 /* The input is the state; the label is the control. Clipped rather than
    display:none so it keeps its place in the tab order and stays operable by
@@ -1697,18 +1950,37 @@ blockquote:not(.aside) > :last-child { margin-bottom: 0; }
   overflow: hidden;
 }
 
+/* A 12px cursor slot before every word, so the cursor moving never shifts
+   the row (the views' rule). */
 .shelf-sort label {
-  font: 8px/16px var(--pixel);
-  color: var(--muted);
-  padding: 5px 0.5rem;
-  border: 1px solid var(--edge);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink);
   cursor: pointer;
 }
-
-.shelf-sort label:hover { color: var(--ink); }
-.shelf-sort input:checked + label { color: var(--night); background: var(--accent); border-color: var(--accent); }
-/* Focus has to live on the label, since the input it belongs to is clipped. */
-.shelf-sort input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+.shelf-sort label::before { content: ""; flex: none; width: 12px; height: 12px; }
+.shelf-sort label:hover::before,
+.shelf-sort input:focus-visible + label::before,
+.shelf-sort input:checked + label::before {
+  background: var(--ink);
+  -webkit-mask: url("/img/icons/cursor.svg") center / 12px 12px no-repeat;
+  mask: url("/img/icons/cursor.svg") center / 12px 12px no-repeat;
+}
+.shelf-sort input:checked + label::before { animation: cursor-bob 0.8s steps(1) infinite; }
+.shelf-sort label:hover::before { background: var(--muted); }
+.shelf-sort input:checked + label:hover::before { background: var(--ink); }
+/* Focus lives on the label, since the input it belongs to is clipped. */
+.shelf-sort input:focus-visible + label { text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) { .shelf-sort input:checked + label::before { animation: none; } }
+/* A phone gets the views window's item grid: three columns of whole
+   cells, the label dropped (the legend still names the group). */
+@media (max-width: 34rem) {
+  .shelf-sort { width: auto; }
+  .shelf-sort > .win-in { display: grid; grid-template-columns: repeat(3, max-content); gap: 0 18px; padding: 2px 10px; }
+  .shelf-sort-label { display: none; }
+  .shelf-sort label { padding: 10px 0; }
+}
 
 /* ---------------------------------------------------- shelf canon + silver
 
@@ -1745,6 +2017,99 @@ blockquote:not(.aside) > :last-child { margin-bottom: 0; }
 .shelf-key:hover,
 .shelf-key:focus-visible { color: var(--ink); border-color: var(--ink); }
 
+/* ------------------------------------------- shelf filter + search (2026-12-05)
+
+   The bar: the sort window on the left, search pushed right; on a phone the
+   search wraps under, full width. The filter rows are submenus of the sort:
+   only the one whose axis is checked shows, tucked under it and indented a
+   step. The hide rules themselves are per shelf, inline in shelf.njk. */
+.shelf-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0 32px;
+}
+/* Desktop: sort | search, break, filter row. The break is an empty
+   full-width item so the row starts its own line at its own width (a
+   100% basis on the row itself would stretch the window). */
+.shelf-bar > .shelf-search { order: 1; }
+.shelf-break { order: 2; flex: 0 0 100%; height: 0; }
+.shelf-bar > .shelf-filter { order: 3; }
+/* The wrapper is a <label>: ▶ cursor, "search:", then the box. */
+.shelf-search {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 8px;
+  margin: 0 0 22px auto;
+  max-width: 100%;
+  /* Grows into whatever the sort line leaves, so the box can be as wide as
+     its placeholder; wraps under the sort only if it can't get 23rem
+     (the label plus a 15rem box). Basis 0, not auto: auto asks for the
+     box's 22rem max and wraps everywhere. */
+  flex: 1 1 0;
+  min-width: 23rem;
+  font: 16px/1 var(--pixel);
+  color: var(--ink);
+}
+.shelf-search[hidden] { display: none; }
+.shelf-search-label { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.shelf-search-label::before {
+  content: "";
+  flex: none;
+  width: 12px;
+  height: 12px;
+  background: var(--ink);
+  -webkit-mask: url("/img/icons/cursor.svg") center / 12px 12px no-repeat;
+  mask: url("/img/icons/cursor.svg") center / 12px 12px no-repeat;
+}
+.shelf-search:focus-within .shelf-search-label::before { animation: cursor-bob 0.8s steps(1) infinite; }
+@media (prefers-reduced-motion: reduce) { .shelf-search:focus-within .shelf-search-label::before { animation: none; } }
+.shelf-search input {
+  --pf: var(--dim);
+  --px-frame-cells:
+    linear-gradient(var(--pf), var(--pf)) left 2px top 2px / 2px 2px no-repeat,
+    linear-gradient(var(--pf), var(--pf)) right 2px top 2px / 2px 2px no-repeat,
+    linear-gradient(var(--pf), var(--pf)) left 2px bottom 2px / 2px 2px no-repeat,
+    linear-gradient(var(--pf), var(--pf)) right 2px bottom 2px / 2px 2px no-repeat;
+  align-self: stretch;
+  flex: 1 1 15rem;
+  max-width: 22rem;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 10px 13px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--px-frame-cells), var(--deep);
+  border: 0;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 2px var(--pf);
+  clip-path: var(--px-out);
+}
+.shelf-search input::placeholder { color: var(--muted); }
+.shelf-search input:focus-visible { outline: none; --pf: var(--accent); }
+
+.shelf-filter { display: none; margin: -12px 0 22px 24px; }
+.shelf-sorter:has(#sort-status:checked) .shelf-filter-status,
+.shelf-sorter:has(#sort-rating:checked) .shelf-filter-rating { display: block; }
+
+.shelf-item.q-miss { display: none; }
+.shelf-none { font: 16px/1 var(--pixel); color: var(--muted); margin: 0 0 2rem; }
+
+/* Below ~1000px of content the sort line can't hold search, and a wrapped
+   search would land between the sort and its submenu. So: sort, filter row,
+   then search on its own line, left-aligned. */
+@media (max-width: 64rem) {
+  .shelf-break { order: 1; }
+  .shelf-bar > .shelf-filter { order: 2; }
+  .shelf-bar > .shelf-search { order: 3; flex-basis: 100%; min-width: 0; margin-left: 0; justify-content: flex-start; }
+}
+/* Phone: search full width. */
+@media (max-width: 34rem) {
+  .shelf-bar > .shelf-filter { margin-left: 12px; }
+  .shelf-search input { max-width: none; }
+}
+
 /* --------------------------------------------------------- subject page */
 
 .subject-head {
@@ -1753,7 +2118,7 @@ blockquote:not(.aside) > :last-child { margin-bottom: 0; }
   align-items: flex-start;
   padding-bottom: 1.75rem;
   margin-bottom: 2.25rem;
-  border-bottom: 1px solid var(--edge);
+  border-bottom: 2px solid var(--dim);
 }
 
 .subject-head > .sky { width: 8rem; }
@@ -1833,10 +2198,14 @@ blockquote:not(.aside) > :last-child { margin-bottom: 0; }
 .subject-meta {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px 14px;
   flex-wrap: wrap;
   margin: 0;
 }
+/* The meta row reads at the secondary tier (2026-12-05): at 8px the verdict
+   and tags under a 32px title were the smallest thing on the page. The chip
+   classes stay 8px everywhere else (cards, shelf). */
+.subject-meta :is(.rating, .badge) { font: 700 16px/20px var(--pixel-fine); }
 
 /* The standing blurb: the subject's one revisable paragraph, in the header's
    text column beside the cover — it just flows there, no layout of its own. */
@@ -1848,12 +2217,14 @@ blockquote:not(.aside) > :last-child { margin-bottom: 0; }
 
 /* Was .timeline-head, when the timeline was the only labelled section. Both
    halves of a subject page carry one now — "Deep thoughts" over the pinned
-   essays, "Along the way" over the fragments — so the name generalised. */
+   essays, "Along the way" over the fragments — so the name generalised.
+   16px fine since 2026-12-16, with the rest of the meta text (8px pixel was
+   the smallest thing on the page). */
 .section-head {
   margin: 0 0 1.75rem;
-  padding-bottom: 13px;
-  border-bottom: 1px solid var(--edge);
-  font: 400 8px/1 var(--pixel);
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--dim);
+  font: 700 16px/20px var(--pixel-fine);
   color: var(--muted);
 }
 
@@ -1877,8 +2248,8 @@ blockquote:not(.aside) > :last-child { margin-bottom: 0; }
 
 .fragment-date {
   display: inline-block;
-  margin-bottom: 7px;
-  font: 8px/15px var(--pixel);
+  margin-bottom: 6px;
+  font: 700 16px/20px var(--pixel-fine);
   color: var(--muted);
   text-decoration: none;
 }
@@ -1897,7 +2268,7 @@ blockquote:not(.aside) > :last-child { margin-bottom: 0; }
 .view-glyph { font-size: 0.8em; margin-right: 0.15em; }
 .tag-head h1 { margin: 0 0 0.5rem; font: 400 32px/40px var(--pixel); }
 .tag-desc { margin: 0 0 10px; color: var(--muted); }
-.tag-members { margin: 0; font: 8px/20px var(--pixel); color: var(--muted); }
+.tag-members { margin: 0; font: 700 16px/20px var(--pixel-fine); color: var(--muted); }
 .tag-members a { text-decoration: none; }
 .tag-index { margin: 0 0 10px; font: 8px/1 var(--pixel); }
 .tag-index a { color: var(--muted); text-decoration: none; }
@@ -1921,7 +2292,7 @@ blockquote:not(.aside) > :last-child { margin-bottom: 0; }
   gap: 3px 1rem;
   align-items: start;
   padding-top: 18px;
-  border-top: 1px solid var(--edge);
+  border-top: 2px solid var(--dim);
 }
 .rung > .badge,
 .rung > .rating { grid-row: 1 / span 2; justify-self: start; }
@@ -1946,7 +2317,7 @@ blockquote:not(.aside) > :last-child { margin-bottom: 0; }
 .fragment-meta .fragment-date { margin-bottom: 0; }
 
 .fragment-subject {
-  font: 8px/14px var(--pixel);
+  font: 700 16px/20px var(--pixel-fine);
   color: var(--muted);
   text-decoration: none;
 }
@@ -1972,10 +2343,9 @@ blockquote:not(.aside) > :last-child { margin-bottom: 0; }
 
 .tag-essay { margin: 0; }
 
-/* .more is a padded box; sat inline at the end of the lede it grew the last
-   line box by its own margin and padding, so the blurb's final line spaced
-   itself out to make room for a button. It gets its own line instead — which
-   is also what puts air between the pinned essays and "Along the way". */
+/* .more was a padded box; sat inline at the end of the lede it grew the last
+   line box by its own margin and padding. It keeps its own line — which is
+   also what puts air between the pinned essays and "Along the way". */
 .tag-essay + .more { margin-bottom: 6px; }
 .subject .essays { margin-bottom: 2.75rem; }
 
@@ -2006,10 +2376,10 @@ a.badge { text-decoration: none; }
   .canon-cols { grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; }
 }
 .canon-col { background: var(--smoke); padding: 1rem 1.25rem 0.5rem; }
-.canon-col-head { margin: 0 0 0.5rem; font: 400 8px/16px var(--pixel); color: var(--muted); }
+.canon-col-head { margin: 0 0 0.5rem; font: 700 16px/20px var(--pixel-fine); color: var(--muted); }
 
 .canon-changes { list-style: none; margin: 0; padding: 0; }
-.canon-change { padding: 10px 0; border-bottom: 1px solid var(--edge); }
+.canon-change { padding: 10px 0; border-bottom: 2px solid var(--dim); }
 .canon-change:last-child,
 .canon-col .essay-list > li:last-child { border-bottom: 0; }
 /* The date as a dateline over the change, not right-aligned beside it the
@@ -2039,22 +2409,75 @@ a.badge { text-decoration: none; }
 
 /* ------------------------------------------------------------- spoilers */
 
-/* ||inline spoilers||. Focus is the reveal, which keeps the site at zero JS.
-   Blurred rather than blacked out: anyone who squints past a blur could have
-   just clicked it. */
+/* ||inline spoilers|| (2026-12-04): a ??? tag in the day's frame colours,
+   like an unseen bestiary entry; click, tap or tab and it appraises — ??? →
+   ?!? → !!! — into the words. Fixed width on purpose: a spoiler's length is
+   part of the spoiler, and the feed already cuts to a fixed [spoiler] for the
+   same reason. The sentence reflows when the words come back; that's the
+   cost. Focus is the reveal, which keeps the site at zero JS. Until this date
+   it was a blur over a grey box, the last soft-focus thing in the text
+   column after the 2026-11-19 de-default pass. focus-within, not focus: a
+   link inside a spoiler takes the focus itself, so :focus on the span never
+   matched and the link navigated with the spoiler still shut. */
 .spoiler {
-  background: var(--edge);
-  filter: blur(0.3em);
   cursor: pointer;
-  transition: filter 0.12s ease, background-color 0.12s ease;
+  outline: none;
   -webkit-tap-highlight-color: transparent;
 }
+.spoiler a:focus { outline: none; }
 
-.spoiler:focus { background: none; filter: none; outline: none; }
+.spoiler::before {
+  content: "???";
+  display: inline-block;
+  padding: 3px 6px;
+  font: 700 16px/16px var(--pixel);
+  vertical-align: 1px;
+  color: var(--frame);
+  background: var(--fill);
+  box-shadow: inset 0 0 0 2px var(--dim);
+}
+.spoiler:hover::before,
+.spoiler:focus-visible::before { box-shadow: inset 0 0 0 2px var(--frame); }
 
-/* Read aloud, never drawn: the spoiler's warning for a screen reader. Same
-   clip as the shelf's radios. */
-.sr-only {
+/* Open: the tag runs its three appraisal frames and goes; the words wait
+   until it has (font-size, because it animates and position doesn't). */
+:is(.spoiler:focus-within, .spoiler.is-open)::before {
+  content: "";
+  display: inline;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  animation: spoiler-appraise 0.36s;
+}
+:is(.spoiler:focus-within, .spoiler.is-open) > .spoiler-words { animation: spoiler-wait 0.36s; }
+@keyframes spoiler-appraise {
+  0% { content: "???"; display: inline-block; padding: 3px 6px; color: var(--frame); background: var(--fill); box-shadow: inset 0 0 0 2px var(--frame); animation-timing-function: step-end; }
+  33% { content: "?!?"; display: inline-block; padding: 3px 6px; color: var(--ink); background: var(--dim); box-shadow: inset 0 0 0 2px var(--frame); animation-timing-function: step-end; }
+  66%, 100% { content: "!!!"; display: inline-block; padding: 3px 6px; color: var(--night); background: var(--frame); box-shadow: inset 0 0 0 2px var(--frame); }
+}
+@keyframes spoiler-wait {
+  from, to { font-size: 0; color: transparent; }
+}
+
+/* Open stays open (2026-12-15, second-opinion 05c F7): base.njk marks a
+   spoiler .is-open the first time it takes focus. On focus alone, opening
+   the next spoiler or any tap on the prose shut it again, mid-sentence.
+   Without the script it still opens on focus, as before. */
+/* A run of whole-paragraph spoilers is one block tag (eleventy.config.js,
+   groupSpoilerParas): one ??? on its own line, opening to every paragraph.
+   Its words hold back by opacity, not font-size: the paragraphs set their
+   own size, so the inline wait would flash them. */
+.spoiler-block { display: block; margin: 0 0 0.72em; }
+.spoiler-block > .spoiler-words > p:last-child { margin-bottom: 0; }
+:is(.spoiler-block:focus-within, .spoiler-block.is-open) > .spoiler-words { animation: spoiler-wait-block 0.36s; }
+@keyframes spoiler-wait-block {
+  from, to { opacity: 0; }
+}
+
+/* Read aloud, never drawn: the spoiler's warning for a screen reader, and
+   a shut spoiler's words. Same clip as the shelf's radios. */
+.sr-only,
+.spoiler:not(:focus-within, .is-open) > .spoiler-words {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -2063,9 +2486,10 @@ a.badge { text-decoration: none; }
   white-space: nowrap;
 }
 
-/* Paper has no focus state, so a blurred spoiler would print unreadable. */
+/* Paper has no focus state, so a shut spoiler would print as ???. */
 @media print {
-  .spoiler { background: none; filter: none; }
+  .spoiler::before { content: none; }
+  .spoiler:not(:focus-within, .is-open) > .spoiler-words { position: static; width: auto; height: auto; clip-path: none; overflow: visible; white-space: inherit; }
   body::before { content: none; }
 }
 
@@ -2076,7 +2500,7 @@ a.badge { text-decoration: none; }
 .site-footer {
   margin-top: 4rem;
   padding-top: 22px;
-  border-top: 1px solid var(--edge);
+  border-top: 2px solid var(--dim);
   display: flex;
   gap: 1.25rem;
   flex-wrap: wrap;
@@ -2085,6 +2509,9 @@ a.badge { text-decoration: none; }
 }
 
 .site-footer p { margin: 0; }
+/* A daily ends on its day nav, already a way out; the full 4rem under it
+   left a tall empty band between the tag rule and this one (2026-12-04). */
+body:has(.day-nav) .site-footer { margin-top: 1.5rem; }
 /* The h-card's hidden properties (base.njk) are for parsers, not layout:
    as flex items they'd each claim a gap. */
 .site-footer data { display: none; }
@@ -2111,11 +2538,13 @@ a.badge { text-decoration: none; }
 .button-row a { display: block; line-height: 0; }
 
 .snippet {
+  --pf: var(--dim);
   margin: 0 0 2.5rem;
-  padding: 11px 14px;
+  padding: 13px 16px;
   overflow-x: auto;
-  background: var(--deep);
-  border: 1px solid var(--edge);
+  background: var(--px-frame-cells), var(--deep);
+  box-shadow: inset 0 0 0 2px var(--pf);
+  clip-path: var(--px-out);
   font: 12px/1.6 ui-monospace, monospace;
   color: var(--muted);
 }
@@ -2147,34 +2576,48 @@ a.badge { text-decoration: none; }
 .gb-opt { opacity: 0.7; }
 .guestbook-form input,
 .guestbook-form textarea {
+  --pf: var(--dim);
   font: 1rem/1.5 var(--prose);
-  color: var(--ink); background: var(--deep);
-  border: 1px solid var(--edge); border-radius: 0; padding: 0.5rem 11px;
+  color: var(--ink); background: var(--px-frame-cells), var(--deep);
+  border: 0; border-radius: 0; padding: 10px 13px;
+  box-shadow: inset 0 0 0 2px var(--pf); clip-path: var(--px-out);
   width: 100%; box-sizing: border-box;
 }
 .guestbook-form textarea { resize: vertical; min-height: 6rem; }
 .guestbook-form input:focus-visible,
-.guestbook-form textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.guestbook-form textarea:focus-visible { outline: none; --pf: var(--accent); }
+/* The submit is a menu command in a window (2026-11-19): ink on the fill,
+   the ▶ cursor on hover or focus. Was a filled --accent button. */
 .guestbook-form button {
+  --pf: var(--dim);
   justify-self: start; cursor: pointer;
-  font: 8px/1 var(--pixel); color: var(--night); background: var(--accent);
-  border: 1px solid var(--accent); border-radius: 0; padding: 11px 19px;
+  display: flex; align-items: center; gap: 6px;
+  font: 16px/1 var(--pixel); color: var(--ink);
+  background: var(--px-frame-cells), var(--fill);
+  border: 0; border-radius: 0; padding: 12px 18px 12px 12px;
+  box-shadow: inset 0 0 0 2px var(--pf); clip-path: var(--px-out);
 }
-.guestbook-form button:hover { background: var(--ink); border-color: var(--ink); }
-.guestbook-form button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.guestbook-form button::before { content: ""; flex: none; width: 12px; height: 12px; }
+.guestbook-form button:is(:hover, :focus-visible) { --pf: var(--frame); outline: none; }
+.guestbook-form button:is(:hover, :focus-visible)::before {
+  background: var(--ink);
+  -webkit-mask: url("/img/icons/cursor.svg") center / 12px 12px no-repeat;
+  mask: url("/img/icons/cursor.svg") center / 12px 12px no-repeat;
+  animation: cursor-bob 0.8s steps(1) infinite;
+}
 .gb-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 
 .gb-contact { color: var(--muted); max-width: var(--read); margin: -1.5rem 0 2.5rem; }
 .guestbook-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.5rem; max-width: var(--read); }
 .gb-meta { margin: 0 0 5px; display: flex; gap: 13px; align-items: baseline; flex-wrap: wrap; }
 .gb-name { color: var(--ink); font-weight: 700; }
-.gb-name a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--edge); }
+.gb-name a { color: var(--ink); text-decoration: none; border-bottom: 2px solid var(--dim); }
 .gb-name a:hover { color: var(--accent); border-color: var(--accent); }
 /* The date sits at the row's right edge, not after the name: the name is
    prose with a fractional width (76.59px for one entry), so a date set after
    it started on a half pixel and smeared. The row's edge is whole, and so is
    a pixel run's width at 8px (2026-10-26). */
-.gb-meta time { margin-left: auto; font: 8px/1 var(--pixel); color: var(--muted); }
+.gb-meta time { margin-left: auto; font: 700 16px/20px var(--pixel-fine); color: var(--muted); }
 .gb-message { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
 .gb-empty { color: var(--muted); }
 
@@ -2205,7 +2648,8 @@ a.badge { text-decoration: none; }
 @media (prefers-reduced-motion: reduce) {
   /* 2026-11-11: was .shelf-art, which never transitioned; the lift is on .shelf-card and the border warm on a.sky-cover. */
   html a.sky-cover { transition: none; }  /* html: a.sky-cover's own rule is further down and ties otherwise */
-  .shelf-card, .spoiler { transition: none; }
+  .shelf-card { transition: none; }
+  :is(.spoiler:focus-within, .spoiler.is-open)::before, :is(.spoiler:focus-within, .spoiler.is-open) > .spoiler-words { animation: none; }
   body::before, body::after { animation: none; }
   .lit-days span.on::before { animation: none; opacity: 0.8; }
 }
@@ -2217,7 +2661,7 @@ a.badge { text-decoration: none; }
    the shelf a missing cover was cosmetic — here it would break the reading
    column, so the two forms must agree. */
 .frag > .sky {
-  width: 6rem;
+  width: var(--lcol);
   /* aspect-ratio: auto is load-bearing. .sky sets 3/4, which was invisible at
      3rem wide (4rem tall, the same as min-height) but at 7rem forces a 149px
      box — so a short entry, and every loose-prose column, got a tall empty
@@ -2399,7 +2843,7 @@ a.sky-cover:hover { border-color: var(--accent); }
    cover in the art column now, a subject page its own cover as a lone card
    (below, after the essays). Any change to the daily's shell has to be
    checked on those pages too, or they drift apart again.
-   The right column narrows with the screen. From 58rem it is a 16rem figure
+   The right column narrows with the screen. From 58rem it is a 13.5rem figure
    column, captions and all. Below that it is a thumbnail rail (6rem; 3.5rem
    on a phone): the shot is cropped to a tile, the caption hides, and a tap
    opens the lightbox with both. Asides can't be thumbnails, so below 58rem
@@ -2436,7 +2880,13 @@ main {
      measure was fine (Hat, on a 2560 screen). A narrower column and more
      air on both sides, same ~70 a line. A type step for big screens was
      mocked and rejected the same day — too big. */
-  main { --mcol: 16rem; --mgap: 2.5rem; --lgap: 2rem; }
+  /* 2026-11-16: the art column 6rem -> 7.5rem, room for a cover's flip back
+     (8.5rem, a shelf card's width, was tried first: too big beside the
+     prose). Below 68.5rem the figure column pays for it, 16rem -> 14.5rem,
+     so the measure stays where Hat tuned it (his pick over a narrower
+     measure); from 68.5rem the shell grows instead (below) and the figures
+     keep 16rem. */
+  main { --mcol: 14.5rem; --mgap: 2.5rem; --lgap: 2rem; --lcol: 7.5rem; }
   main:has(> .post, > .post-list, > .tag, > .subject) { max-width: none; }
   /* The shell is the viewport from here down to 58rem, so the smoke and the
      day bands stop at the body padding instead of running off-screen. */
@@ -2451,6 +2901,31 @@ main {
     margin-left: calc(var(--lcol) + var(--lgap));
     margin-right: calc(var(--mcol) + var(--mgap));
   }
+  /* Its card in the art column (2026-12-15, second-opinion 05c F9): the head
+     starts at the art column like every day's, and with nothing under it
+     the title hung ~150px left of its lede over an empty gap. Hung out of
+     the lede's box the Tufte way, so it costs the measure nothing; the
+     min-height keeps a short lede from letting the next day ride up. */
+  .stream-essay .post-body { position: relative; min-height: calc(var(--lcol) * 1.5 - 2rem); }
+  .stream-essay .post-body > .essay-card {
+    display: block; position: absolute; top: 0;
+    left: calc(-1 * (var(--lcol) + var(--lgap)));
+    width: var(--lcol); margin: 0; float: none;
+  }
+}
+/* Below the art column the lede stays as it was: no card. */
+@media (max-width: 57.99rem) {
+  .stream-essay .post-body > .essay-card { display: none; }
+}
+
+/* 2026-11-16: where the screen has the room, the shell grows by the art
+   column's 1.5rem instead of the figures shrinking. Site-wide, so the
+   furniture keeps one width across pages. From 68.5rem, not 64.5: the smoke
+   behind a post reaches 2rem past the shell on each side (see the 64.49rem
+   container query) and needs the 4rem to stay on screen. */
+@media (min-width: 68.5rem) {
+  :root { --wide: 64.5rem; }
+  main { --mcol: 16rem; }
 }
 
 /* Where the right column comes from: each section body gives it up as
@@ -2494,7 +2969,6 @@ main {
   .frag > .frag-body { margin-left: calc(var(--lcol) + var(--lgap)); }
   .post:not(.essay-page),
   .post-list .post-body { display: flow-root; }
-  .post > .post-tags { clear: both; }
 }
 
 /* Essays get the daily's left column too, from 58rem: the lone card, the
@@ -2521,6 +2995,18 @@ main {
     gap: 0 var(--lgap);
     margin-left: calc(-1 * (var(--lcol) + var(--lgap)));
   }
+}
+/* The essay's head, a subject page's way (2026-12-15, second-opinion 05c
+   F5): the title in the text column and the card level with it in the art
+   column, so the two register together. Before, the title started at the
+   art column's edge and the card hung ~140px lower beside the prose, and a
+   gold canon card won the first glance over the headline. A list essay's
+   row cards are untouched. */
+@media (min-width: 58rem) {
+  .essay-page { position: relative; }
+  .essay-page > .post-head { margin-left: 0; }
+  .essay-page > .essay-card { position: absolute; top: 0; left: 0; margin: 0; }
+  .essay-page > .essay-cards { top: 0; left: 0; margin: 0; }
 }
 
 /* View and subject pages on the daily's grid (2026-11-03, see the header).
@@ -2551,8 +3037,9 @@ main {
   :is(.frag-body, .fragment, .essay-page, .essay-row-body) > .fig-float::after {
     content: "view";
     position: absolute;
-    right: 0;
-    bottom: 0;
+    z-index: 2;
+    right: 2px;
+    bottom: 2px;
     padding: 2px 5px;
     background: var(--fill);
     border-top: 2px solid var(--frame);
@@ -2620,6 +3107,33 @@ main {
   .essay-page .essay-row-body { grid-column: 1; }
 }
 
+/* Phones: no image rail (2026-12-15, second-opinion 05c F3; a trial). The
+   3.5rem rail reserved 68px of a 350px column on every paragraph, image or
+   not: ~40 characters a line, under the 45–75 the margin column exists to
+   hit. Here the prose takes the whole column again, a figure is a full-width
+   picture with its caption between paragraphs (the pre-10-23 phone layout),
+   and the cover or lone essay card is a small float the opening lines wrap
+   round. Tablets (34–58rem) keep the 6rem rail. Undo = delete this block. */
+@media (max-width: 34rem) {
+  .frag-body,
+  .fragment,
+  .essay-page { padding-right: 0; }
+  .essay-page > .post-head { margin-right: 0; }
+  :is(.frag-body, .fragment, .essay-page, .essay-row-body) > .fig-float {
+    float: none;
+    clear: right; /* under the cover's float, not squeezed beside it */
+    width: auto;
+    margin: 0.25rem 0 1.25rem;
+  }
+  :is(.frag-body, .fragment, .essay-page, .essay-row-body) > .fig-float > img { aspect-ratio: auto; object-fit: fill; }
+  :is(.frag-body, .fragment, .essay-page, .essay-row-body) > .fig-float > figcaption { display: block; padding: 6px 2px 0; border-top: 0; background: transparent; text-align: left; }
+  :is(.frag-body, .fragment, .essay-page, .essay-row-body) > .fig-float::after { content: none; }
+  :is(.frag-body, .fragment, .essay-page, .essay-row-body) > .fig-full { margin-right: 0; }
+  .frag:not(:has(> .sky-blank)) > .frag-body::before { margin: 0 0 0.5rem var(--mgap); }
+  .essay-page > .essay-card { margin: 4px 0 0.75rem var(--mgap); }
+  .essay-page .essay-row { margin-right: 0; }
+}
+
 /* Light frames in the image column, from 58rem (2026-10-23). The column read
    as a second heavy box beside the prose — framed pictures over filled
    caption cells — and the page felt lopsided toward it while the art column
@@ -2644,9 +3158,6 @@ main {
     box-shadow: none;
     background: transparent;
   }
-  :is(.frag-body, .fragment, .essay-page, .essay-row-body) > .fig-float > img {
-    border: 1px solid var(--dim);
-  }
   :is(.frag-body, .fragment, .essay-page, .essay-row-body) > .fig-float > figcaption {
     padding: 6px 2px 0;
     border-top: 0;
@@ -2657,6 +3168,41 @@ main {
   }
 }
 
+
+/* Stepped picture frames (2026-11-19, the de-default pass): a post image
+   takes the windows' ring — staircase corners, the inner step too — in
+   --dim in the image column, where the 10-23 rule keeps shots lighter than
+   the covers, and in the day's --frame on a tile, where the frame is what
+   says "tap". The figure is a grid so its ::before can sit in the image's
+   own cell (grid-area 1/1) and match the picture's height whatever its
+   shape, with the caption in the row below; the image is cut to the outer
+   staircase and the ring paints over its outer 2px. Was a 1px --dim
+   line round the picture (column) and a square 2px frame (tiles). The
+   column's ring is --frame at 45% into night, a step over --dim's 30%
+   (Hat, 2026-11-19: "slightly brighter"). */
+:is(.frag-body, .fragment, .essay-page, .essay-row-body) > .fig-float {
+  --fig-ring: var(--frame);
+  display: grid;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+:is(.frag-body, .fragment, .essay-page, .essay-row-body) > .fig-float::before {
+  content: "";
+  grid-area: 1 / 1;
+  z-index: 1;
+  background: var(--fig-ring);
+  clip-path: var(--px-win-ring);
+  pointer-events: none;
+}
+:is(.frag-body, .fragment, .essay-page, .essay-row-body) > .fig-float > img {
+  grid-area: 1 / 1;
+  clip-path: var(--px-out);
+}
+:is(.frag-body, .fragment, .essay-page, .essay-row-body) > .fig-float > figcaption { grid-area: 2 / 1; }
+@media (min-width: 58rem) {
+  :is(.frag-body, .fragment, .essay-page, .essay-row-body) > .fig-float { --fig-ring: color-mix(in oklab, var(--frame) 45%, var(--night)); }
+}
 
 /* ------------------------------------------------------------- media nav
    One window, two rows (2026-11-02): the tabs — icon and word per tabbed
@@ -2758,12 +3304,21 @@ main {
 .med-label:hover { color: var(--ink); }
 .med-label:focus-visible { color: var(--ink); text-decoration: underline; outline: none; }
 .med-label.is-open { color: var(--ink); font-weight: 700; }
-.med-label.is-open::before {
+.med-label.is-open::before,
+.med-label:is(:hover, :focus-visible)::before {
   background: var(--ink);
   -webkit-mask: url("/img/icons/cursor.svg") center / 12px 12px no-repeat;
   mask: url("/img/icons/cursor.svg") center / 12px 12px no-repeat;
   animation: cursor-bob 0.8s steps(1) infinite;
 }
+/* Pointing at a tab or a view pops the cursor onto it (2026-11-19, Hat):
+   two frames from half size, then the bob. The open tab's resting cursor
+   doesn't pop; it was already there. */
+.med-label:not(.is-open):is(:hover, :focus-visible)::before,
+.views a:not([aria-current]):is(:hover, :focus-visible)::before {
+  animation: cursor-pop 0.08s steps(2, jump-start), cursor-bob 0.8s steps(1) 0.08s infinite;
+}
+@keyframes cursor-pop { from { scale: 0.5; } }
 /* The views window, rendered only where there's one to show (navState):
    its own window since 2026-11-04, popped out of the nav rather than a
    second row inside its frame. It overlaps the nav's bottom edge, offset
@@ -2815,6 +3370,9 @@ main {
 @keyframes cursor-bob { 50% { transform: translateX(2px); } }
 @media (prefers-reduced-motion: reduce) {
   .med-label.is-open::before,
+  .med-label:is(:hover, :focus-visible)::before,
+  .med-label:not(.is-open):is(:hover, :focus-visible)::before,
+  .views a:not([aria-current]):is(:hover, :focus-visible)::before,
   .views a:hover::before,
   .views a:focus-visible::before,
   .views a[aria-current]::before { animation: none; }
@@ -2881,6 +3439,11 @@ main {
   @media (max-width: 20.99rem) {
     .views-pop[aria-label="About"] .views:has(> li:nth-child(5):last-child) { grid-template-columns: max-content; }
   }
+  /* 2026-12-21: etc's groups are longer words than a group's views, and three
+     columns of them hung 18px past a 320 screen. Two on the narrowest phones. */
+  @media (max-width: 21.5rem) {
+    .views:has(> li:nth-child(5)) { grid-template-columns: repeat(2, max-content); }
+  }
   /* Under the stretched nav, in less. */
   .views-pop { max-width: calc(100% - 24px); margin: -10px 0 0 24px; }
 }
@@ -2890,18 +3453,18 @@ main {
    eleventy.config.js → groups, the why in chaosh.at Decisions). The page is
    a view page (.tag) in the daily's shell; everything here is what it adds. */
 
-/* "movies ›" over a subject's title: the way back to its group. */
+/* "‹ movies", leading the subject's meta row: the way back to its group
+   (over the title at 8px until 2026-12-05). */
 .group-link {
   display: inline-block;
-  margin: 0 0 6px;
-  font: 8px/16px var(--pixel);
+  font: 700 16px/20px var(--pixel-fine);
   color: var(--muted);
   text-decoration: none;
 }
 .group-link:hover,
 .group-link:focus-visible { color: var(--ink); }
 /* A section that wore a face, named beside its date on the subject page. */
-.fragment-face { font: 8px/14px var(--pixel); color: var(--muted); }
+.fragment-face { font: 700 16px/20px var(--pixel-fine); color: var(--muted); }
 
 .group-head h1 { display: flex; align-items: center; gap: 12px; }
 .group-head h1 .mico { width: 24px; height: 24px; vertical-align: 0; }
@@ -2969,12 +3532,36 @@ main {
 
 /* Marginalia (2026-11-13): the thing, then the note. The source line in the
    day row's pixel type, the date muted under it, the note in body type. */
-.margin-note { padding: 0 0 1.25rem; margin: 0 0 1.25rem; border-bottom: 1px solid var(--edge); }
+.margin-note { padding: 0 0 1.25rem; margin: 0 0 1.25rem; border-bottom: 2px solid var(--dim); }
 .margin-source { margin: 0; font: 16px/24px var(--pixel); }
 .margin-source a { text-decoration: none; }
 .margin-source a:hover { text-decoration: underline; }
 .margin-meta { margin: 2px 0 0.6rem; font: 16px/24px var(--pixel); }
 .margin-meta .fragment-date { font: 16px/24px var(--pixel); color: var(--muted); text-decoration: none; }
+/* The bookmark card (2026-12-05): their post, framed like an aside (the
+   stepped window, ::after/::before) so it reads as a thing from elsewhere.
+   Domain and ↗ in the pixel face, muted; the title in the accent. On a daily
+   it opens the ## margin section; on /margin/ it heads each entry. */
+.margin-card {
+  position: relative;
+  display: block;
+  margin: 0 0 1rem;
+  padding: 12px 16px 14px;
+  background: var(--fill);
+  clip-path: var(--px-out);
+  text-decoration: none;
+}
+.margin-card::after,
+.margin-card::before { content: ""; position: absolute; pointer-events: none; }
+.margin-card::after { inset: 0; background: var(--frame); clip-path: var(--px-win-ring); }
+.margin-card::before { inset: 4px; background: var(--dim); clip-path: var(--px-win-ring); }
+.margin-card-site { display: flex; justify-content: space-between; gap: 1rem; font: 16px/24px var(--pixel); color: var(--muted); }
+.margin-card-host { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.margin-card-arrow { color: var(--accent); }
+.margin-card-title { display: block; font: 16px/24px var(--pixel); color: var(--accent); }
+.margin-card:is(:hover, :focus-visible) .margin-card-title { text-decoration: underline; }
+.margin-card:is(:hover, :focus-visible) .margin-card-arrow { translate: 2px -2px; }
+.margin-note > .margin-card { margin-bottom: 0.4rem; }
 .margin-body p { margin: 0 0 0.6em; }
 .margin-body > :last-child { margin-bottom: 0; }
 @media (min-width: 58rem) {
@@ -3156,8 +3743,6 @@ main:focus { outline: none; }
   padding: 0 12px 0 0;
   font: 8px/1 var(--pixel);
   background: var(--fill);
-  border: 2px solid var(--frame);
-  box-shadow: 0 0 0 2px var(--ring);
 }
 .status-bar > .badge,
 .status-bar > .rating {
@@ -3166,11 +3751,14 @@ main:focus { outline: none; }
   border: 0;
   border-right: 2px solid var(--dim);
 }
+/* The bar's status cell is the word and icon in the status hue on the bar's
+   own ground, no wash (2026-11-19): the tinted badge read as a stock label. */
+.status-bar > .badge { background: none; }
 .status-bar .sb-date { color: var(--ink); }
 .status-bar .sb-note { color: var(--muted); }
 .status-bar .sb-why { color: var(--accent); text-decoration: none; }
 .status-bar .sb-why:hover { text-decoration: underline; }
-.status-bar.is-canon { border-color: var(--gold); }
+.status-bar.is-canon { --tl-ring: var(--gold); }
 .status-bar.is-canon > .rating { border-right-color: color-mix(in srgb, var(--gold) 35%, var(--night)); }
 .status-bar.is-canon .sb-to { color: var(--gold); }
 
@@ -3206,8 +3794,6 @@ main:focus { outline: none; }
   min-height: 120px;
   overflow: hidden;
   background: url("/img/aurora/stars.png") repeat, var(--night);
-  border: 2px solid var(--frame);
-  box-shadow: 0 0 0 2px var(--ring);
 }
 .finish.f-incomplete { --c: var(--st-incomplete); }
 .finish > * { position: relative; z-index: 1; }
@@ -3280,10 +3866,42 @@ main:focus { outline: none; }
   font-variant-numeric: tabular-nums;
   text-shadow: 0 1px 0 var(--ring), 0 0 4px var(--night);
 }
+/* Over the fireworks, not under them (2026-12-15, second-opinion 05c F8):
+   mid-show the bursts ran straight through "cleared" and the numbers. A hard
+   night outline knocks the particles out around every glyph — the house
+   treatment for text on the aurora — so the show keeps the whole card and
+   the words stay whole. 2px on the 16/24px faces, 1px on the 8px ones. */
+.finish-word, .finish-big b { text-shadow: -2px -2px 0 var(--night), -2px -1px 0 var(--night), -2px 0px 0 var(--night), -2px 1px 0 var(--night), -2px 2px 0 var(--night), -1px -2px 0 var(--night), -1px -1px 0 var(--night), -1px 0px 0 var(--night), -1px 1px 0 var(--night), -1px 2px 0 var(--night), 0px -2px 0 var(--night), 0px -1px 0 var(--night), 0px 1px 0 var(--night), 0px 2px 0 var(--night), 1px -2px 0 var(--night), 1px -1px 0 var(--night), 1px 0px 0 var(--night), 1px 1px 0 var(--night), 1px 2px 0 var(--night), 2px -2px 0 var(--night), 2px -1px 0 var(--night), 2px 0px 0 var(--night), 2px 1px 0 var(--night), 2px 2px 0 var(--night), 0 3px 0 var(--ring); }
+.finish-run, .finish-big span { text-shadow: -1px -1px 0 var(--night), -1px 0px 0 var(--night), -1px 1px 0 var(--night), 0px -1px 0 var(--night), 0px 1px 0 var(--night), 1px -1px 0 var(--night), 1px 0px 0 var(--night), 1px 1px 0 var(--night); }
 .finish-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0; }
 @media (max-width: 34rem) {
   .finish { flex-direction: column; }
   .finish-head { padding-bottom: 4px; }
+}
+
+/* Stepped corners on the timeline cards (2026-11-19, the de-default pass):
+   the windows' ring in the day's --frame (gold on a canon bar), drawn by an
+   ::after over the card's outer 2px, the card cut to the outer staircase.
+   The cards were square 2px boxes with a --ring shadow, the one framed
+   thing on a subject page not cut like the covers beside it. 2px of
+   padding keeps the ring off the cells (the finish card's overflow:hidden
+   would clip a ring hung outside it). */
+.status-bar,
+.finish {
+  position: relative;
+  padding: 2px;
+  clip-path: var(--px-out);
+}
+.status-bar { padding-right: 14px; }
+.status-bar::after,
+.finish::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: var(--tl-ring, var(--frame));
+  clip-path: var(--px-win-ring);
+  pointer-events: none;
 }
 
 /* --------------------------------------------- flip cards (2026-11-14) */
@@ -3304,8 +3922,7 @@ main:focus { outline: none; }
   outline: 2px solid var(--dim);
   outline-offset: -6px;
   visibility: hidden;
-  opacity: 0;
-  transition: opacity 0.12s steps(2), visibility 0s 0.12s;
+  transition: visibility 0s 0.24s;
 }
 .bk-t {
   display: block;
@@ -3326,56 +3943,120 @@ main:focus { outline: none; }
 .bk-rel span.this-year { color: var(--accent); }
 .bk-rel span.this-year::after { content: " ✦"; }
 
+/* The flip (2026-11-19, the de-default pass; a 2-step opacity swap
+   before): the sprite card turn. One registered number, --flip, steps
+   0 → 1 on the card in six frames (0.24s, 40ms a frame, sprite pace); the
+   card's width is |1 − 2·flip| (1, ⅔, ⅓, edge-on, ⅓, ⅔, 1) and the faces
+   swap at the edge, so the reverse plays itself when the pointer leaves.
+   Scale is the individual `scale` property, so it never fights the shelf
+   hover's translate. Mocked against "window" (the back opening like an RPG
+   menu window, a line that widens then drops); Hat picked the turn
+   (2026-11-19). Visibility still gates the back (hidden from assistive
+   tech until shown), dropping 0.24s after the flip back.
+   Essay cards and post covers flip on .is-flipped, set by a script in
+   base.njk, not on :hover: they are the hovered element AND the one that
+   turns, so at the edge-on frame (0px wide) the pointer fell off, the turn
+   reversed, the card widened back under it, and it looped (Hat, 2026-11-19:
+   "stuck continually flipping"). The script holds the flip until the
+   pointer leaves the card's full-size box. Shelf cards hover on their
+   .shelf-item, which doesn't turn, so plain :hover is safe there. */
+@property --flip { syntax: "<number>"; inherits: true; initial-value: 0; }
+.shelf-card,
+.essay-card,
+.frag > .sky-cover {
+  --flip: 0;
+  scale: max(1 - 2 * var(--flip), 2 * var(--flip) - 1) 1;
+  transition: --flip 0.24s steps(6, jump-start);
+}
+.shelf-back { opacity: clamp(0, (var(--flip) - 0.5) * 100, 1); }
+:is(.shelf-card, .essay-card, .frag > .sky-cover) > :not(.shelf-back) { opacity: clamp(0, (0.5 - var(--flip)) * 100, 1); }
 /* Flipped: on hover (no delay), keyboard focus, or the tab. */
-.shelf-item.flipped .shelf-back { visibility: visible; opacity: 1; transition: opacity 0.12s steps(2); }
-.shelf-item.flipped .shelf-card > :not(.shelf-back) { opacity: 0; transition: opacity 0.12s steps(2); }
+.shelf-item.flipped .shelf-card { --flip: 1; }
+.shelf-item.flipped .shelf-back { visibility: visible; transition: none; }
 @media (hover: hover) {
   /* On the item, not the link: the tab sits outside the link, and pointing
      at it must not turn the card back over. */
-  .shelf-item.has-back:is(:hover, :has(a:focus-visible)) .shelf-back { visibility: visible; opacity: 1; transition: opacity 0.12s steps(2); }
-  .shelf-item.has-back:is(:hover, :has(a:focus-visible)) .shelf-card > :not(.shelf-back) { opacity: 0; transition: opacity 0.12s steps(2); }
+  .shelf-item.has-back:is(:hover, :has(a:focus-visible)) .shelf-card { --flip: 1; }
+  .shelf-item.has-back:is(:hover, :has(a:focus-visible)) .shelf-back { visibility: visible; transition: none; }
 }
 
 /* The phone's tab: a 32×28 hit area in the card's top-right corner, the
    label inside it small. Always shown where there is no hover; on a desktop
    only while the card is hovered or the tab focused. */
+/* The "flip" tab (2026-11-19, Hat: "the top right edge with the bottom of
+   flip as a tab"): an index tab standing on the card's top edge at the
+   right, 38×17, its frame the card's own --frame, so the label sits off the
+   art entirely. Drawn without a pseudo-element: the span is cut to a tab
+   shape (stepped top corners, open bottom) over a --frame ground, a night
+   plate 2px in, and the two frame cells that make the inner step. On the
+   shelf it's the button (outside the card, which doesn't turn under it);
+   on an essay card or a post's cover it's a decorative hint inside the
+   card, which makes room for it in its clip (--px-out-tab). Shown on every
+   front, not only on hover: so people know it's a thing they can do, and on
+   a post nothing else said the cover was more than a picture (Hat). Before
+   the tab (same day) it was a little window inside the corner, over the art.
+   A dog-ear (the corner folded, no word) was mocked beside it and lost:
+   at 8px on a phone's cover tile it all but vanished, and big enough to see
+   it covered as much art as the old label. */
+.flip-tab > span:first-child,
+.flip-hint > span {
+  display: block;
+  box-sizing: border-box;
+  width: 38px;
+  height: 17px;
+  padding: 6px 0 0;
+  font: 8px/8px var(--pixel);
+  text-align: center;
+  color: var(--ink);
+  background:
+    linear-gradient(var(--frame), var(--frame)) left 2px top 2px / 2px 2px no-repeat,
+    linear-gradient(var(--frame), var(--frame)) right 2px top 2px / 2px 2px no-repeat,
+    linear-gradient(var(--night), var(--night)) 2px 2px / calc(100% - 4px) calc(100% - 2px) no-repeat,
+    var(--frame);
+  clip-path: polygon(0 100%, 0 4px, 2px 4px, 2px 2px, 4px 2px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px, 100% 100%);
+}
+.shelf-item:hover .flip-tab > span:first-child,
+.flip-tab:focus-visible > span:first-child,
+:is(.essay-card, .frag > .sky-cover):hover > .flip-hint > span { color: var(--accent); }
+/* The shelf's tab: the card's top edge is the item's. The button's ::after
+   stretches the tap target to 44×31 (into the card's corner), past WCAG
+   2.2's 24px floor; the drawn tab is 17px tall. */
 .flip-tab {
   position: absolute;
-  top: 4px;
-  right: 4px;
+  top: -17px;
+  right: 6px;
   z-index: 2;
-  display: flex;
-  align-items: flex-start;
-  justify-content: flex-end;
-  min-width: 32px;
-  min-height: 28px;
+  display: block;
   padding: 0;
   background: none;
   border: 0;
   cursor: pointer;
 }
+.flip-tab::after { content: ""; position: absolute; inset: -4px -3px -10px; }
 .flip-tab[hidden] { display: none; }
-.flip-tab > span:first-child {
-  padding: 3px 4px;
-  font: 8px/1 var(--pixel);
-  color: var(--ink);
-  background: color-mix(in srgb, var(--night) 75%, transparent);
-  border: 1px solid var(--dim);
-  opacity: 0;
-  transition: opacity 0.1s steps(2);
+.flip-tab:focus-visible { outline: none; }
+/* Inside a post cover or essay card: positioned from the padding box, so
+   -19px / 4px land the tab's foot on the border box's top edge, 6px in from
+   the right (clear of the stepped corner). */
+.flip-hint {
+  position: absolute;
+  top: -19px;
+  right: 4px;
+  z-index: 4;
+  pointer-events: none;
 }
-.shelf-item:hover .flip-tab > span:first-child,
-.flip-tab:focus-visible > span:first-child,
-.shelf-item.flipped .flip-tab > span:first-child { opacity: 1; }
-.flip-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-@media (hover: none) { .flip-tab > span:first-child { opacity: 1; } }
+/* The outer staircase with room above the top edge for the tab. */
+:root {
+  --px-out-tab: polygon(0 4px, 2px 4px, 2px 2px, 4px 2px, 4px 0, calc(100% - 44px) 0, calc(100% - 44px) -17px, calc(100% - 6px) -17px, calc(100% - 6px) 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px));
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .shelf-back, .shelf-card > *, .flip-tab > span { transition: none !important; }
+  .shelf-back, .shelf-card > *, .shelf-card, .essay-card, .frag > .sky-cover { transition: none !important; }
 }
 
 /* ------------------------------------------------- year page (2026-11-15) */
-/* /games/2026/: the timeline of the year's hooked runs, and the year's
-   shelves behind the view switch (year.njk; hookedRuns and yearLayout in
+/* /games/2026/: the timeline of the year's stretches, and the year's
+   shelves behind the view switch (year.njk; yearRuns and yearLayout in
    eleventy.config.js). Time is linear, 16px a day, so every `top` is plain
    pixels from the build; x is a lane index this sheet turns into pixels —
    wide lanes and a title column on a desktop, narrow lanes and covers only
@@ -3448,3 +4129,343 @@ main:focus { outline: none; }
   .yl { --ax: 38px; --lw: min(58px, calc((100% - var(--ax)) / var(--lanes))); --cw: 40px; --ch: 60px; }
   .yl-tt { display: none; }
 }
+
+/* Flip cards beyond the shelf (2026-11-16, Hat: from any post you should be
+   able to see how much he's written about the game). Every card that already
+   shows a subject turns over: an essay's shelf card, and a post's cover in
+   the art column (dailies, /s/ fragments, the view timelines). Hover on a
+   desktop; on a phone, or anywhere the post cover shrinks to its 3.5rem
+   tile, a tap opens the back as a popover instead (base.njk). Never in the
+   feed: it renders the plain form, and a back there would change every old
+   item nightly. */
+@media (hover: hover) {
+  .essay-card.has-back:is(.is-flipped, :focus-visible) { --flip: 1; }
+  .essay-card.has-back:is(.is-flipped, :focus-visible) .shelf-back { visibility: visible; transition: none; }
+}
+
+/* Narrow backs: a post's cover is 6rem, an essay card 6–8.5rem, against the
+   shelf's 8.5rem and up. The post cover's back is also compact (cardBackHtml
+   with no title: the heading beside it names the game). Both hang down past
+   their card when they run longer, drawing their own frame over the card's,
+   rather than clipping the weeks and the release year off the bottom; the
+   column under a card is empty. Words get a row of their own: "1,968" at
+   16px is wider than half of 96px. */
+:is(.frag > .sky-cover, .essay-card).has-back { overflow: visible; }
+:is(.frag > .sky-cover, .essay-card).has-back { clip-path: var(--px-out-tab); }
+/* Desktop keeps the inset label (2026-11-20, Hat: the tab is for phones;
+   on desktop, back to the inset look). Wherever a pointer hovers the card
+   turns, so the label only has to say it can; the tab stays on phones and
+   narrow windows, where it's the thing you tap. The pre-tab rules, verbatim:
+   a night plate cut to the windows' staircase in the card's top-right
+   corner, its --dim frame four 2px drop-shadows on the parent (lit to
+   --frame on hover), and the cards back on their plain clip. */
+@media (hover: hover) and (min-width: 34.01rem) {
+  .flip-tab,
+  .flip-hint { filter: drop-shadow(2px 0 0 var(--dim)) drop-shadow(-2px 0 0 var(--dim)) drop-shadow(0 2px 0 var(--dim)) drop-shadow(0 -2px 0 var(--dim)); }
+  .shelf-item:hover .flip-tab,
+  .flip-tab:focus-visible,
+  :is(.essay-card, .frag > .sky-cover):hover > .flip-hint { filter: drop-shadow(2px 0 0 var(--frame)) drop-shadow(-2px 0 0 var(--frame)) drop-shadow(0 2px 0 var(--frame)) drop-shadow(0 -2px 0 var(--frame)); }
+  .flip-tab > span:first-child,
+  .flip-hint > span,
+  .shelf-item:hover .flip-tab > span:first-child,
+  .flip-tab:focus-visible > span:first-child,
+  :is(.essay-card, .frag > .sky-cover):hover > .flip-hint > span {
+    width: auto;
+    height: auto;
+    margin: 2px;
+    padding: 4px 5px 3px;
+    font: 8px/1 var(--pixel);
+    color: var(--ink);
+    background: var(--night);
+    clip-path: var(--px-win-in);
+  }
+  .flip-tab {
+    top: 2px;
+    right: 2px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-end;
+    min-width: 32px;
+    min-height: 28px;
+  }
+  .flip-tab::after { content: none; }
+  .flip-hint { top: 2px; right: 2px; z-index: 2; display: flex; }
+  .frag > .sky-cover.has-back { clip-path: var(--px-out); }
+  .essay-card.has-back { clip-path: none; }
+}
+/* Over the next card down (an essay's stack), which a hanging back runs into. */
+:is(.frag > .sky-cover, .essay-card).has-back:is(.is-flipped, :focus-visible) { z-index: 3; }
+:is(.sky-cover, .essay-card) > .shelf-back {
+  inset: -2px -2px auto;
+  min-height: calc(100% + 4px);
+  padding: 7px 6px;
+  border: 2px solid var(--frame);
+  box-shadow: 0 0 0 2px var(--ring);
+}
+.essay-card > .shelf-back .bk-t { padding-right: 4px; }
+.bk-compact > .bk-run {
+  margin: 3px 3px 0;
+  padding-bottom: 7px;
+  font: 8px/12px var(--pixel);
+  border-bottom: 2px solid var(--dim);
+}
+:is(.sky-cover, .essay-card) > .shelf-back .bk-big { grid-template-areas: "w w" "d p" "e ."; gap: 10px 4px; padding: 8px 3px 0; }
+:is(.sky-cover, .essay-card) > .shelf-back .bk-big > :nth-child(1) { grid-area: d; }
+:is(.sky-cover, .essay-card) > .shelf-back .bk-big > :nth-child(2) { grid-area: w; }
+:is(.sky-cover, .essay-card) > .shelf-back .bk-big > :nth-child(3) { grid-area: p; }
+:is(.sky-cover, .essay-card) > .shelf-back .bk-big > :nth-child(4) { grid-area: e; }
+:is(.sky-cover, .essay-card) > .shelf-back .bk-weeks { margin: 12px 3px 0; }
+:is(.sky-cover, .essay-card) > .shelf-back .bk-rel { margin: auto 3px 2px; }
+@media (hover: hover) and (min-width: 34.01rem) {
+  .frag > .sky-cover.has-back.is-flipped { --flip: 1; }
+  .frag > .sky-cover.has-back.is-flipped > .shelf-back { visibility: visible; transition: none; }
+}
+@media (max-width: 34rem) {
+  .sky-cover > .bk-compact { display: none; }
+}
+
+/* The phone's popover: one per page, filled with a copy of the tapped card's
+   back and a link through to the game, placed beside the card by the script.
+   Light dismiss (a tap anywhere else) and scrolling close it. */
+.flip-pop {
+  --flip: 1; /* a copied back, shown whole: no card here to flip */
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: 9.5rem;
+  overflow: visible;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  padding: 2px;
+  /* It opens like the rail (2026-11-19, Hat): --open steps 0 → 1 from the
+     moment it's shown (@starting-style), a line along the top widening out
+     of the card's side, then dropping; the stats on the last frame. The
+     fill and the stepped ring are the two pseudo-elements, sized rather
+     than scaled so the 2px ring stays whole. The script sets data-side to
+     the side of the card it opened on; the line grows from the card. */
+  --open: 1;
+  transition: --open 0.24s steps(6, jump-start);
+}
+@starting-style { .flip-pop:popover-open { --open: 0; } }
+.flip-pop::before,
+.flip-pop::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: max(8px, min(1, var(--open) * 2) * 100%);
+  height: max(8px, max(0, (var(--open) - 0.5) * 2) * 100%);
+  pointer-events: none;
+}
+.flip-pop[data-side="left"]::before,
+.flip-pop[data-side="left"]::after { left: auto; right: 0; }
+.flip-pop::before { background: var(--fill); clip-path: var(--px-out); }
+.flip-pop::after { background: var(--frame); clip-path: var(--px-win-ring); }
+@media (prefers-reduced-motion: reduce) { .flip-pop { transition: none; } }
+.flip-pop .shelf-back {
+  position: static;
+  visibility: visible;
+  opacity: clamp(0, (var(--open) - 0.95) * 100, 1);
+  scale: none;
+  min-height: 0;
+  border: 0;
+  box-shadow: none;
+  transition: none;
+}
+/* The back's title block, as a link: the way through to the game's page now
+   that the tap opened this instead of following the cover. */
+.flip-pop .bk-go { display: block; margin-bottom: 6px; padding: 4px 4px 8px; font: 8px/12px var(--pixel); color: var(--ink); text-decoration: none; border-bottom: 2px solid var(--dim); text-wrap: balance; }
+.flip-pop .bk-go .bk-arrow { color: var(--muted); }
+.flip-pop .bk-go:is(:hover, :focus-visible) { color: var(--accent); }
+
+/* ------------------------------------------------------ the spine (2026-11-19)
+   The status on a cover's left edge, in place of the tinted status badge: the
+   badge's recipe (a 15% wash and a 42% border round an icon and a word) is the
+   stock UI label, and beside a post's heading it read as an issue tracker's.
+   The spine is a 16px slice of the subject's own sky (aurora.js pixelSpine,
+   registerSky writes /img/sky/spine/<slug>.png), so it says the status twice
+   (aurora, grey ghost, moon, gold moon) and no other site could have it. The
+   word runs down it at its foot with the status icon under it, in the status
+   hue. Below the sky's 64 rows the spine is its night's last step, the sky's
+   own colour: NIGHT[2], or NIGHT_DONE[2] for completed (aurora.js — move both
+   if either moves). Card sizes don't change: the cover gives up 18px (spine
+   and its 2px --ring line) and is cropped to fit, so the grid, the flip backs
+   and the post column's heights all stay as they were. A back is positioned
+   after the spine, so it paints over it when a card turns. */
+.spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  padding-bottom: 5px;
+  background-color: #202544;
+  background-repeat: no-repeat;
+  background-position: top center;
+  image-rendering: pixelated;
+  border-right: 2px solid var(--ring);
+  color: var(--c);
+  font: 8px/16px var(--pixel);
+  pointer-events: none;
+}
+.spine.b-completed { background-color: #14162e; }
+.spine-word { writing-mode: vertical-rl; white-space: nowrap; }
+.spine::after {
+  content: "";
+  flex: none;
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  -webkit-mask: var(--ico) center / 12px 12px no-repeat;
+  mask: var(--ico) center / 12px 12px no-repeat;
+}
+
+/* Shelf and essay cards: an <img> (or the sky tile) in a 2:3 slot, 1:1 on the
+   tabletop shelf. The slot keeps its height from the full width (100cqw) and
+   the art takes what's left beside the spine. */
+.shelf-art.has-spine { position: relative; container-type: inline-size; --ar: 2 / 3; }
+.shelf-grid.shelf-tabletop .shelf-art.has-spine { --ar: 1; }
+.shelf-art.has-spine > :is(.shelf-cover, .sky) {
+  width: calc(100% - 18px);
+  margin-left: 18px;
+  height: calc(100cqw / (var(--ar)));
+  aspect-ratio: auto;
+}
+
+/* The subject-page cover: a background on the span, sized to its 2:3 (or
+   --box) slot, so the art moves into the content box past the spine. (Post
+   covers have no spine: a post's status and rating are on its back.) */
+/* No position here: .sky is already relative, and the post column sets it
+   absolute from 58rem; overriding it pushed the heading under the cover. */
+.sky-cover.has-spine {
+  padding-left: 18px;
+  background-origin: content-box;
+  background-clip: content-box;
+  background-repeat: no-repeat;
+}
+
+/* An uncovered subject's page keeps its status as a word in the meta row:
+   its sky carries no word. The word and icon in the hue, no box. */
+.status-word {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 8px/1 var(--pixel);
+  color: var(--c);
+}
+.status-word::before {
+  content: "";
+  flex: none;
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  -webkit-mask: var(--ico) center / 12px 12px no-repeat;
+  mask: var(--ico) center / 12px 12px no-repeat;
+}
+
+/* The rating on the spine (the shelf, 2026-11-19): the spine column's first
+   item, with auto margins above and below, so it sits centred in whatever
+   night is left between the top of the spine and the status at its foot,
+   and can never run into the status however short the card. Muted; silver
+   for favorite and gold for canon, like their frames; pending dimmed. */
+.spine-rating {
+  margin: auto 0;
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.spine-rating.rung-favorite { color: var(--silver); }
+.spine-rating.rung-canon { color: var(--gold); }
+.spine-rating.rung-pending { color: color-mix(in srgb, var(--muted) 82%, var(--night)); }
+
+/* Off the shelf the spine has no status (spineHtml words: false): no icon,
+   and the rating drops to the foot, where the status word was. */
+.spine.no-status::after { display: none; }
+.spine.no-status > .spine-rating { margin: auto 0 0; }
+
+/* A post cover's back carries the rating (2026-11-19, coverBack), set like
+   the stats under it: the word at 16px over a small "rating" label; silver
+   for favorite, gold for canon, "–" when unrated. */
+.bk-marks {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 8px 3px 0;
+}
+.bk-rating { display: flex; flex-direction: column; gap: 5px; font: 8px/1 var(--pixel); color: var(--muted); }
+.bk-rating b { font: 400 16px/1 var(--pixel); color: var(--ink); }
+.bk-rating.rung-favorite b { color: var(--silver); }
+.bk-rating.rung-canon b { color: var(--gold); }
+
+/* A stepped frame with no pseudo-element, for form fields and anything
+   else whose ::before/::after are spoken for or can't exist (2026-11-19):
+   clip to --px-out, a 2px inset shadow in --pf for the straight runs, and
+   these four 2px cells for the inner step at each corner, which the shadow
+   leaves open. Declared on the rules that use it, not :root: a var()
+   inside a custom property resolves on the element that declares it, so a
+   :root copy would always draw :root's --pf. Use as
+   background: var(--px-frame-cells), <ground>, with --pf set on the rule. */
+.snippet, .guestbook-form input, .guestbook-form textarea, .guestbook-form button {
+  --px-frame-cells:
+    linear-gradient(var(--pf), var(--pf)) left 2px top 2px / 2px 2px no-repeat,
+    linear-gradient(var(--pf), var(--pf)) right 2px top 2px / 2px 2px no-repeat,
+    linear-gradient(var(--pf), var(--pf)) left 2px bottom 2px / 2px 2px no-repeat,
+    linear-gradient(var(--pf), var(--pf)) right 2px bottom 2px / 2px 2px no-repeat;
+}
+
+/* ------------------------------------------- stepped cover corners (2026-11-19)
+   Covers take the windows' staircase corners (--px-win-ring, 2px cells), so a
+   card reads as one of the site's windows rather than a framed photo. The
+   element keeps its 2px border; its outer corners are clipped to the outer
+   staircase (--px-out) and an overlay paints the ring on top, which supplies
+   the inner step a plain border lacks. The clip takes the 2px --ring and the
+   canon/favorite glow with it (box-shadow can't follow a staircase); the gold
+   and silver frames stay. A back that hangs below its card (post covers,
+   essay cards) would be clipped too, so the clip lifts while a back shows,
+   and the hanging back takes the same corners itself. */
+:root {
+  /* The covers' ring: the windows' staircase with the corner one cell
+     thicker (cells either side of the step), which read thin on a 2px frame
+     at a cover's size (Hat, 2026-11-19). Outer loop, then the inner, joined
+     along one seam walked both ways, as --px-win-ring is. */
+  --px-cover-ring: polygon(evenodd, 0 4px, 2px 4px, 2px 2px, 4px 2px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px), 0 4px, 2px 6px, 4px 6px, 4px 4px, 6px 4px, 6px 2px, calc(100% - 6px) 2px, calc(100% - 6px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 6px, calc(100% - 2px) 6px, calc(100% - 2px) calc(100% - 6px), calc(100% - 4px) calc(100% - 6px), calc(100% - 4px) calc(100% - 4px), calc(100% - 6px) calc(100% - 4px), calc(100% - 6px) calc(100% - 2px), 6px calc(100% - 2px), 6px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 6px), 2px calc(100% - 6px), 2px 6px);
+  /* The dark line inside the covers' frame: the 2px band just inside
+     --px-cover-ring, following its steps. With dark on both sides the frame
+     reads as heavy as the nav's, which has its fill inside and the keyline
+     outside; against bright art it read thin (2026-11-19). */
+  --px-cover-line: polygon(evenodd, 2px 6px, 4px 6px, 4px 4px, 6px 4px, 6px 2px, calc(100% - 6px) 2px, calc(100% - 6px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 6px, calc(100% - 2px) 6px, calc(100% - 2px) calc(100% - 6px), calc(100% - 4px) calc(100% - 6px), calc(100% - 4px) calc(100% - 4px), calc(100% - 6px) calc(100% - 4px), calc(100% - 6px) calc(100% - 2px), 6px calc(100% - 2px), 6px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 6px), 2px calc(100% - 6px), 2px 6px, 4px 8px, 6px 8px, 6px 6px, 8px 6px, 8px 4px, calc(100% - 8px) 4px, calc(100% - 8px) 6px, calc(100% - 6px) 6px, calc(100% - 6px) 8px, calc(100% - 4px) 8px, calc(100% - 4px) calc(100% - 8px), calc(100% - 6px) calc(100% - 8px), calc(100% - 6px) calc(100% - 6px), calc(100% - 8px) calc(100% - 6px), calc(100% - 8px) calc(100% - 4px), 8px calc(100% - 4px), 8px calc(100% - 6px), 6px calc(100% - 6px), 6px calc(100% - 8px), 4px calc(100% - 8px), 4px 8px);
+  --px-out: polygon(0 4px, 2px 4px, 2px 2px, 4px 2px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px));
+}
+:is(.shelf-card, .frag > .sky-cover, .subject-head > .sky-cover),
+:is(.sky-cover, .essay-card) > .shelf-back {
+  clip-path: var(--px-out);
+}
+:is(.shelf-card, .frag > .sky-cover, .subject-head > .sky-cover)::after,
+:is(.sky-cover, .essay-card) > .shelf-back::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: 3;
+  background: var(--frame);
+  clip-path: var(--px-cover-ring);
+  pointer-events: none;
+}
+:is(.shelf-card, .frag > .sky-cover, .subject-head > .sky-cover)::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: 3;
+  background: var(--night);
+  clip-path: var(--px-cover-line);
+  pointer-events: none;
+}
+:is(.frag > .sky-cover, .essay-card).has-back:is(.is-flipped, :focus-visible) { clip-path: none; }
+:is(.frag > .sky-cover, .essay-card).has-back:is(.is-flipped, :focus-visible)::after,
+:is(.frag > .sky-cover, .essay-card).has-back:is(.is-flipped, :focus-visible)::before { display: none; }

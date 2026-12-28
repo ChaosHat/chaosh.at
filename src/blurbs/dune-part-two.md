@@ -1,0 +1,1 @@
+Such a gorgeous movie with memorable scenes. Paul's first sandworm ride, the gladiator fight on Giedi Prime, and the final battle (especially that duel). 

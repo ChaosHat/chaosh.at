@@ -1,0 +1,1 @@
+A good season with a great cast. It's not as maximally funny as some of Schur's other work but it's fun. I'll look forward to what they do with a second season. 

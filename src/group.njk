@@ -30,10 +30,6 @@ eleventyComputed:
   <header class="tag-head group-head">
     <h1>{% if group.hasIcon %}<span class="mico m-{{ group.id }}" aria-hidden="true"></span>{% endif %}{{ group.label }}</h1>
     {% if group.description %}<p class="tag-desc">{{ group.description }}</p>{% endif %}
-    {#- The year pages (2026-11-15), newest first: no nav word, this is the
-        way in. -#}
-    {%- set years = collections.yearPages | selectattr("id", "equalto", group.id) | list | reverse %}
-    {% if years | length %}<p class="tag-index">{% for y in years %}<a href="{{ y.yearPage.url }}">{{ y.yearPage.year }} in {{ group.label }} →</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
   </header>
 
   {#- The group's note (2026-11-13): blurbs/groups/<id>.md, Hat on what the
@@ -71,9 +67,10 @@ eleventyComputed:
       this was the view pages' timeline, every section in full — /sports/
       ran to 21 KB of posts under the cards). -#}
   {#- Marginalia (2026-11-13, after inktoblog.com/margin): each entry is the
-      thing and Hat's note on it, in full, newest first. "Thoughts on:" and
-      the link, the date (to the section in its daily), then the note. A
-      section that didn't open on a link is the date and the note. -#}
+      thing and Hat's note on it, in full, newest first. The bookmark card
+      (marginCard, 2026-12-05; was a "Thoughts on: <title> ↗" line), the
+      date (to the section in its daily), then the note. A section that
+      didn't open on a link is the date and the note. -#}
   {% if group.layout == "marginalia" and group.stream | length %}
   <div class="margin-list">
     {% for entry in group.stream %}
@@ -84,7 +81,7 @@ eleventyComputed:
     </article>
     {% else %}
     <article class="margin-note">
-      {% if entry.source %}<p class="margin-source">Thoughts on: <a href="{{ entry.source.url }}">{{ entry.source.titleHtml | safe }}</a> <span aria-hidden="true">↗</span></p>{% endif %}
+      {% if entry.source %}{{ entry.source | marginCard | safe }}{% endif %}
       <p class="margin-meta"><a class="fragment-date" href="{{ entry.url }}">{{ entry.date | readableDate }}</a></p>
       <div class="margin-body">{{ entry.noteHtml | safe }}</div>
     </article>

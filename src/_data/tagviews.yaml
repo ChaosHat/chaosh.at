@@ -23,6 +23,8 @@ final-fantasy:
     - final-fantasy-vii-remake
     - final-fantasy-vii-rebirth
     - final-fantasy-tactics
+    - final-fantasy-vii
+    - final-fantasy-x
 jrpg:
   title: JRPG
   members:
@@ -40,6 +42,10 @@ jrpg:
     - sea-of-stars
     - dragon-warrior-monsters-2
     - super-mario-rpg
+    - final-fantasy-vii
+    - trails-in-the-sky-1st-chapter
+    - yakuza-like-a-dragon
+    - final-fantasy-x
 atlus:
   title: Atlus
   description: Same DNA and lineage, different titles.
@@ -75,12 +81,12 @@ tactics:
     - xcom-enemy-unknown
     - fire-emblem-engage
     - fire-emblem-binding-blade
+    - yggdra-union
 star-wars:
   title: Star Wars
   members:
     - star-wars-jedi-fallen-order
     - star-wars-zero-company
-    - star-wars-galactic-racer
     - kotor
     - kotor-2
 metroid:
