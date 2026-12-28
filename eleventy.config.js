@@ -618,8 +618,9 @@ export const postStretches = (days, quiet = STRETCH_QUIET, least = STRETCH_MIN) 
 // The status moves those stretches make, shaped like status log entries: a
 // stretch that ends with no verdict is shelved the day after its quiet week,
 // and the next one is back on. A verdict (completed/incomplete) from the
-// stretch's first day until the next stretch stands in for the shelving.
-const stretchMoves = (days, verdicts, today, ended = false) => {
+// stretch's first day until the next stretch stands in for the shelving. One
+// shelved by hand sooner (`shelved`: the log's dates) keeps that date.
+const stretchMoves = (days, verdicts, today, { ended = false, shelved = [] } = {}) => {
   const runs = postStretches(days);
   const out = [];
   let left = null; // how the last stretch was left: "shelved", or its verdict
@@ -630,8 +631,8 @@ const stretchMoves = (days, verdicts, today, ended = false) => {
     left = verdict?.to ?? "shelved";
     // `ended`: a verdict older than the log, so it has no date to match.
     if (verdict || (ended && i === runs.length - 1)) return;
-    const quiet = new Date(Date.parse(r.at(-1)) + (STRETCH_QUIET + 1) * 86400000)
-      .toISOString().slice(0, 10);
+    const quiet = [new Date(Date.parse(r.at(-1)) + (STRETCH_QUIET + 1) * 86400000).toISOString().slice(0, 10),
+      ...shelved.filter((k) => k >= r[0] && k < next)].sort()[0];
     if (quiet <= today) out.push({ date: quiet, status: ["active", "shelved"] });
   });
   return out;
@@ -677,8 +678,10 @@ export const subjectStream = (fragments, log = [], { replays = [], rating = null
   const fromPosts = auto && postStretches(fragDays).length > 0;
   const isVerdict = (e) => ["completed", "incomplete"].includes(pair(e.status)?.[1]);
   const moves = fromPosts
-    ? stretchMoves(fragDays, log.filter(isVerdict).map((e) => ({ k: keyOf(e.date), to: pair(e.status)[1] })), today,
-      ["completed", "incomplete"].includes(status))
+    ? stretchMoves(fragDays, log.filter(isVerdict).map((e) => ({ k: keyOf(e.date), to: pair(e.status)[1] })), today, {
+      ended: ["completed", "incomplete"].includes(status),
+      shelved: log.filter((e) => pair(e.status)?.[1] === "shelved").map((e) => keyOf(e.date)),
+    })
       .filter((m) => !(m.status[1] === "active" && runStarts.includes(m.date)))
     : [];
   const events = [
