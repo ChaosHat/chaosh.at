@@ -4062,6 +4062,8 @@ main:focus { outline: none; }
    wide lanes and a title column on a desktop, narrow lanes and covers only
    on a phone. */
 .year-head { margin-bottom: 1.25rem; }
+/* Four long words: two by two on a phone, where three across run off it. */
+@media (max-width: 34rem) { .shelf-sort.year-sort > .win-in { display: grid; grid-template-columns: repeat(2, max-content); } }
 .year-views:has(#yv-lines:checked) .year-shelves { display: none; }
 .year-views:not(:has(#yv-lines:checked)) .year-lines { display: none; }
 .year-views:has(#yv-days:checked) .shelf-item { order: var(--o-days); }
