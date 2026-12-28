@@ -1902,14 +1902,13 @@ blockquote:not(.aside) > :last-child { margin-bottom: 0; }
 /* ------------------------------------------------- shelf sort (no script)
 
    Each tile carries a precomputed rank per axis (--o-az and friends, stamped in
-   shelf.njk); the checked radio selects which one `order` reads. A–z is the
-   authored DOM order (status until 2026-12-05) and so needs no rule — which also means the shelf is
+   shelf.njk); the checked radio selects which one `order` reads. Recent is
+   the authored DOM order (since 2026-12-27) and so needs no rule — which also means the shelf is
    correctly sorted before any of this applies, including for a reader whose
    browser lacks :has(). Adding an axis is a rank in shelfRanks, a radio, and one
    line here. */
 .shelf-sorter:has(#sort-status:checked) .shelf-item { order: var(--o-status); }
-.shelf-sorter:has(#sort-recent:checked) .shelf-item { order: var(--o-recent); }
-.shelf-sorter:has(#sort-canon:checked) .shelf-item { order: var(--o-canon); }
+.shelf-sorter:has(#sort-az:checked) .shelf-item { order: var(--o-az); }
 .shelf-sorter:has(#sort-rating:checked) .shelf-item { order: var(--o-rating); }
 
 /* The sort is a menu window, the views window's kind (2026-11-19, the

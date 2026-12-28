@@ -597,6 +597,46 @@ export const subjectToc = (stream) => {
   return days.size >= TOC_MIN ? months : null;
 };
 
+// The stretches of posts that count (2026-12-27): a subject's post days, split
+// where it went quiet for more than STRETCH_QUIET days (now playing's week),
+// keeping those of STRETCH_MIN+ posts. The rule behind an automatic status
+// (blank `play_status:`), the shelved / back on bars and the year page's
+// timeline. Mirrors post_stretches() in the vault's chaosh_subjects.py:
+// change both. `days`: "YYYY-MM-DD" keys -> [[key, ...], ...], oldest first.
+export const STRETCH_QUIET = 7;
+export const STRETCH_MIN = 3;
+export const postStretches = (days, quiet = STRETCH_QUIET, least = STRETCH_MIN) => {
+  const runs = [];
+  for (const k of [...new Set(days)].sort()) {
+    const last = runs.at(-1)?.at(-1);
+    if (last && (Date.parse(k) - Date.parse(last)) / 86400000 <= quiet) runs.at(-1).push(k);
+    else runs.push([k]);
+  }
+  return runs.filter((r) => r.length >= least);
+};
+
+// The status moves those stretches make, shaped like status log entries: a
+// stretch that ends with no verdict is shelved the day after its quiet week,
+// and the next one is back on. A verdict (completed/incomplete) from the
+// stretch's first day until the next stretch stands in for the shelving.
+const stretchMoves = (days, verdicts, today, ended = false) => {
+  const runs = postStretches(days);
+  const out = [];
+  let left = null; // how the last stretch was left: "shelved", or its verdict
+  runs.forEach((r, i) => {
+    if (left && left !== "completed") out.push({ date: r[0], status: ["shelved", "active"] });
+    const next = runs[i + 1]?.[0] ?? "9999";
+    const verdict = verdicts.filter((v) => v.k >= r[0] && v.k < next).at(-1);
+    left = verdict?.to ?? "shelved";
+    // `ended`: a verdict older than the log, so it has no date to match.
+    if (verdict || (ended && i === runs.length - 1)) return;
+    const quiet = new Date(Date.parse(r.at(-1)) + (STRETCH_QUIET + 1) * 86400000)
+      .toISOString().slice(0, 10);
+    if (quiet <= today) out.push({ date: quiet, status: ["active", "shelved"] });
+  });
+  return out;
+};
+
 // A subject page's timeline with its status and rating cards (2026-11-14):
 // the fragments, oldest first, with a card dropped in at each change the
 // status log records. -> [{ kind: "fragment", fragment } | card]
@@ -608,6 +648,9 @@ export const subjectToc = (stream) => {
 // Which changes get one:
 //   → shelved                 slim bar, "after N days written" (this stretch)
 //   shelved/incomplete → active  slim bar "back on", "after N days away"
+//                             (these two from the posts since 2026-12-27, see
+//                             stretchMoves; from the log only for a subject
+//                             that never had a stretch that counts)
 //   → completed / incomplete  the finish card, "cleared" / "set down", with
 //                             the run's stats (from the last finish or replay
 //                             start) and today's rating
@@ -616,7 +659,7 @@ export const subjectToc = (stream) => {
 //   rating, another rung      bar only after a first verdict, and not for a
 //                             `*` alone (first verdicts ride the finish card)
 // Starting (backlog → active) gets nothing: the first entry says it.
-export const subjectStream = (fragments, log = [], { replays = [], rating = null, whyOf = () => null } = {}) => {
+export const subjectStream = (fragments, log = [], { replays = [], rating = null, whyOf = () => null, auto = false, status = null, today = dayKey(new Date()) } = {}) => {
   const keyOf = (d) => (d instanceof Date ? dayKey(d) : String(d).slice(0, 10));
   const dateOf = (k) => new Date(`${k}T00:00:00Z`);
   const cards = [];
@@ -630,8 +673,17 @@ export const subjectStream = (fragments, log = [], { replays = [], rating = null
 
   // Replay starts given as dates; a bare year draws nothing on a timeline.
   const runStarts = replays.map(String).filter((r) => /^\d{4}-\d{2}-\d{2}$/.test(r));
+  // Shelved and back on come from the posts, not the log (2026-12-27).
+  const fromPosts = auto && postStretches(fragDays).length > 0;
+  const isVerdict = (e) => ["completed", "incomplete"].includes(pair(e.status)?.[1]);
+  const moves = fromPosts
+    ? stretchMoves(fragDays, log.filter(isVerdict).map((e) => ({ k: keyOf(e.date), to: pair(e.status)[1] })), today,
+      ["completed", "incomplete"].includes(status))
+      .filter((m) => !(m.status[1] === "active" && runStarts.includes(m.date)))
+    : [];
   const events = [
-    ...log.map((e, i) => ({ ...e, k: keyOf(e.date), i })),
+    ...log.map((e, i) => ({ ...e, status: fromPosts && !isVerdict(e) ? null : e.status, k: keyOf(e.date), i })),
+    ...moves.map((e) => ({ ...e, k: e.date, i: -0.5 })),
     ...runStarts.map((k, i) => ({ k, run: true, i: -1 - i })),
   ].sort((a, b) => (a.k < b.k ? -1 : a.k > b.k ? 1 : a.i - b.i));
 
@@ -1106,9 +1158,6 @@ export default function (eleventyConfig) {
       if (!a.lastWrote) return byTitle(a, b);
       return b.lastWrote - a.lastWrote || byTitle(a, b);
     });
-    // Canon floats, everything else holds still. Deliberately not a re-sort:
-    // below the ten it should read as the shelf you were already looking at.
-    const canon = rankBy((a, b) => (b.canon === true) - (a.canon === true));
     // The ladder, top to bottom: the rungs by rank (canon is rank 0), then
     // the unrated. Within a rung the status order holds (stable sort), so the
     // grouped shelf still reads active-first inside each band.
@@ -1117,12 +1166,11 @@ export default function (eleventyConfig) {
 
     return items.map((s, i) => ({
       ...s,
-      // The input order IS status order (shelveSort); a rank since a–z
-      // became the shelf's DOM order (2026-12-05).
+      // The input order IS status order (shelveSort); a rank because the
+      // shelf's DOM order is another axis (recent since 2026-12-27).
       oStatus: i,
       oAz: az.get(s.slug),
       oRecent: recent.get(s.slug),
-      oCanon: canon.get(s.slug),
       oRating: rating.get(s.slug),
     }));
   });
@@ -2538,6 +2586,10 @@ export default function (eleventyConfig) {
         replays: meta?.replays ?? [],
         rating: ratingOf(slug, meta),
         whyOf,
+        // Only where a subject can be active and shelved: not a league, a
+        // film (watched or not) or a board game in the collection.
+        status: meta?.status ?? null,
+        auto: meta?.status && meta.status !== "owned" && !GROUP.get(groupOf(meta))?.statuses?.length,
       });
       const toc = subjectToc(stream);
       const stats = subjectStats(fragments, essays.map((e) => ({
