@@ -205,6 +205,7 @@
 - date: 2026-11-02
   slug: nintendo-switch-sports-resort
   status: [backlog, completed]
+  timeline: false
 - date: 2026-11-06
   slug: final-fantasy-resonance
   status: [active, completed]
@@ -422,3 +423,13 @@
 - date: 2026-12-23
   slug: the-legend-of-korra
   status: [active, shelved]
+- date: 2026-12-27
+  slug: pokopia
+  status: [shelved, completed]
+- date: 2026-12-27
+  slug: yggdra-union
+  status: [shelved, incomplete]
+- date: 2026-12-27
+  slug: avengers-doomsday
+  status: [backlog, completed]
+  rating: [null, disliked]

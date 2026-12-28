@@ -1,0 +1,1 @@
+This movie is trying to do too much and for such a pivotal piece of the MCU going forward feels like it confirms the suspicions that the MCU doesn't know what it's doing or how to keep moving forward. 

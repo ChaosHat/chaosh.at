@@ -162,6 +162,13 @@ chrono-trigger:
   aliases:
     - chrono
     - ct
+citizen-sleeper:
+  title: Citizen Sleeper
+  category:
+    - games
+  status: backlog
+  status_auto: true
+  released: 2022
 civilization-5:
   title: Sid Meier's Civilization V
   category:
@@ -313,6 +320,7 @@ exodus:
   category:
     - games
   status: backlog
+  status_auto: true
   released: 2027
   aliases:
     - exodus
@@ -406,6 +414,7 @@ final-fantasy-vii:
   category:
     - games
   status: shelved
+  status_auto: true
   rating: loved
   released: 1997
   aliases:
@@ -417,6 +426,7 @@ final-fantasy-vii-rebirth:
   category:
     - games
   status: shelved
+  status_auto: true
   released: 2024
   replays:
     - 2026
@@ -443,6 +453,7 @@ final-fantasy-x:
   category:
     - games
   status: backlog
+  status_auto: true
   released: 2013
   aliases:
     - ffx
@@ -464,6 +475,7 @@ fire-emblem-binding-blade:
   category:
     - games
   status: shelved
+  status_auto: true
   released: 2002
   first_played: 2026
   aliases:
@@ -511,6 +523,7 @@ fire-emblem-fortunes-weave:
   category:
     - games
   status: shelved
+  status_auto: true
   rating: liked
   released: 2026
   first_played: 2026
@@ -985,7 +998,7 @@ pokopia:
   title: Pokémon Pokopia
   category:
     - games
-  status: shelved
+  status: completed
   rating: canon
   released: 2026
   first_played: 2026
@@ -1014,6 +1027,7 @@ prince-of-persia-the-lost-crown:
   category:
     - games
   status: shelved
+  status_auto: true
   rating: liked
   released: 2024
   aliases:
@@ -1325,7 +1339,7 @@ yggdra-union:
   title: Yggdra Union
   category:
     - games
-  status: shelved
+  status: incomplete
   rating: disliked
   released: 2006
   aliases:
@@ -1685,7 +1699,8 @@ avengers-doomsday:
   title: 'Avengers: Doomsday'
   category:
     - movies
-  status: backlog
+  status: completed
+  rating: disliked
   aliases:
     - 'avengers: doomsday'
     - avengers doomsday
@@ -2167,6 +2182,7 @@ the-agi-chronicles:
   category:
     - books
   status: backlog
+  status_auto: true
   released: 2026
   aliases:
     - the agi chronicles
