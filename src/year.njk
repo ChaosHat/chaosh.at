@@ -28,8 +28,10 @@ eleventyComputed:
 </header>
 
 <div class="year-views">
-<fieldset class="shelf-sort year-sort">
-  <legend>view</legend>
+<fieldset class="shelf-sort year-sort win">
+  <legend class="sr-only">view</legend>
+  <div class="win-in">
+  <span class="shelf-sort-label" aria-hidden="true">view</span>
   <input type="radio" name="year-view" id="yv-lines" checked>
   <label for="yv-lines">timeline</label>
   <input type="radio" name="year-view" id="yv-rating">
@@ -38,6 +40,7 @@ eleventyComputed:
   <label for="yv-days">by days</label>
   <input type="radio" name="year-view" id="yv-words">
   <label for="yv-words">by words</label>
+  </div>
 </fieldset>
 
 {#- ---------------------------------------------------------- the timeline -#}
