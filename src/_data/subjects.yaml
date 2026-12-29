@@ -1093,6 +1093,18 @@ split-fiction:
   status: incomplete
   rating: liked*
   released: 2025
+star-wars-galactic-racer:
+  title: 'Star Wars: Galactic Racer'
+  category:
+    - games
+  status: backlog
+  status_auto: true
+  released: 2026
+  first_played: 2026
+  aliases:
+    - star wars galactic racer
+    - galactic racer
+    - swgr
 star-wars-jedi-fallen-order:
   title: 'STAR WARS Jedi: Fallen Order'
   category:
