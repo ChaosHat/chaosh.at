@@ -934,6 +934,20 @@ persona-5-royal:
   aliases:
     - p5r
     - persona 5 royal
+phoenix-wright-ace-attorney:
+  title: 'Phoenix Wright: Ace Attorney'
+  category:
+    - games
+  status: completed
+  rating: favorite
+  released: 2019
+  replays:
+    - 2026
+  aliases:
+    - phoenix wright
+    - ace attorney
+    - pwaa
+    - aa1
 pokemon-crystal-legacy:
   title: Pokémon Crystal Legacy
   category:
@@ -1043,6 +1057,19 @@ sea-of-stars:
   released: 2023
   aliases:
     - sos
+skies-of-arcadia-legends:
+  title: Skies of Arcadia Legends
+  category:
+    - games
+  status: backlog
+  status_auto: true
+  released: 2003
+  first_played: 2026
+  aliases:
+    - skies of arcadia
+    - 'skies of arcadia: legends'
+    - skies
+    - soal
 skyrim:
   title: 'The Elder Scrolls V: Skyrim'
   category:
@@ -2171,6 +2198,12 @@ the-legend-of-korra:
     - korra
     - lok
     - atlok
+yellowjackets:
+  title: Yellowjackets
+  category:
+    - shows
+  status: backlog
+  status_auto: true
 bad-blood:
   title: Bad Blood
   category:
