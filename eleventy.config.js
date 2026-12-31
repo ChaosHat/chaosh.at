@@ -1593,8 +1593,10 @@ export default function (eleventyConfig) {
             .map((e) => ({ k: e.k, cls: e.to, word: STOP[e.to] }));
           // A game the log never saw finish (registered already cleared). Not
           // while its last stretch is still going: that's a replay under way.
+          // Nor on a replay: there the status is an older finish, so the run just ends
+          // unless the log says otherwise (2026-12-31, Twilight Princess).
           const live = runsAll.length && dayOf(today) - dayOf(runsAll.at(-1).b) <= STRETCH_QUIET * DAY_MS;
-          if (!verdicts.length && ended && runsAll.length && !live) stopsAll.push({ k: runsAll.at(-1).b, cls: s.status, word: STOP[s.status] });
+          if (!verdicts.length && ended && !whole && !split && runsAll.length && !live) stopsAll.push({ k: runsAll.at(-1).b, cls: s.status, word: STOP[s.status] });
           const runs = [];
           const stops = [];
           for (const [i, r] of runsAll.entries()) {
