@@ -24,7 +24,7 @@ eleventyComputed:
 {%- set L = yp.lines %}
 <header class="tag-head year-head">
   <h1>{{ yp.year }} in {{ group.label }}</h1>
-  <p class="tag-desc">{% if yp.current %}{{ yp.count }} games so far, {% else %}{{ yp.count }} games, {% endif %}{{ yp.firsts | length }} first play{% if yp.firsts | length != 1 %}s{% endif %}{% if yp.replays | length %} and {{ yp.replays | length }} replay{% if yp.replays | length != 1 %}s{% endif %}{% endif %}.</p>
+  <p class="tag-desc">{{ yp.count }} game{% if yp.count != 1 %}s{% endif %}{% if yp.current %} so far{% endif %}, {{ yp.firsts | length }} first play{% if yp.firsts | length != 1 %}s{% endif %}{% if yp.replays | length %} and {{ yp.replays | length }} replay{% if yp.replays | length != 1 %}s{% endif %}{% endif %}.</p>
 </header>
 
 <div class="year-views">

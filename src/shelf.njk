@@ -31,7 +31,10 @@ eleventyComputed:
   {% if group.description %}<p class="tag-desc">{{ group.description }}</p>{% endif %}
   {#- The year pages (2026-11-15), newest first: no nav word, this is the
       way in. -#}
-  {%- set years = collections.yearPages | selectattr("id", "equalto", group.id) | list | reverse %}
+  {#- A loop, not selectattr: nunjucks' takes no test, so it let every
+      group through and /books/ linked to /games/2026/ (2026-12-31). -#}
+  {%- set years = [] %}
+  {%- for y in collections.yearPages | reverse %}{% if y.id == group.id %}{% set years = (years.push(y), years) %}{% endif %}{% endfor %}
   {% if years | length %}<p class="tag-index">{% for y in years %}<a href="{{ y.yearPage.url }}">{{ y.yearPage.year }} in {{ group.label }} →</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
 </header>
 {% if group.introHtml %}
