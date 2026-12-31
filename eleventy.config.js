@@ -448,12 +448,13 @@ export const rayHeight = (words) =>
 // only), `essays` the essays whose about: names it. `from`/`to` (Dates, `to`
 // exclusive) scope it: none for the whole run, a year for the year page.
 // days = days with a ## on the subject; words/pics summed over those
-// sections; first/last its entry dates; weeks the Mon–Sun weeks they span
-// (the weeks grid's columns). Essays never add days or grid cells — they are
-// a different kind of writing, and the lit days are the play record — but
-// since 2026-12-06 an essay's own `##` section on the subject (`e.words` /
-// `e.pics`, see essaySectionStats) counts toward words and pics. Hat: the
-// tabletop canon had no backs at all, only "a blurb on the reveal article".
+// sections; first/last its entry dates; weeks the Mon–Sun weeks they span.
+// Essays never add days or stretch the run: those are the play record. Since
+// 2026-12-06 an essay's own `##` section on the subject counts toward words
+// and pics (`e.words` / `e.pics`, see essaySectionStats), and since 2026-12-31
+// so does the whole of an essay about one subject, and the weeks grid lights
+// the day of any essay with counted words (gridFirst/gridLast are its span).
+// Hat: Avengers: Doomsday said 120 words with a 2,400-word essay under it.
 // essayFirst/essayLast give an essay-only subject's back a run to show.
 const weekStart = (t) => t - ((new Date(t).getUTCDay() + 6) % 7) * DAY_MS;
 export const subjectStats = (fragments, essays = [], { from = null, to = null } = {}) => {
@@ -467,6 +468,13 @@ export const subjectStats = (fragments, essays = [], { from = null, to = null } 
     days.set(key, (days.get(key) ?? 0) + (f.words ?? 0));
   }
   const keys = [...days.keys()].sort();
+  const wordsByDay = new Map(days);
+  for (const e of es) {
+    if (!e.words) continue;
+    const key = dayKey(e.date);
+    wordsByDay.set(key, (wordsByDay.get(key) ?? 0) + e.words);
+  }
+  const gridKeys = [...wordsByDay.keys()].sort();
   const first = keys.length ? new Date(dayOf(keys[0])) : null;
   const last = keys.length ? new Date(dayOf(keys.at(-1))) : null;
   return {
@@ -480,8 +488,10 @@ export const subjectStats = (fragments, essays = [], { from = null, to = null } 
     essayLast: eDates.at(-1) ?? null,
     // The run's length as a reader says it ("4 weeks"), never zero.
     weeks: first ? Math.max(1, Math.round(((last - first) / DAY_MS + 1) / 7)) : 0,
-    // day key -> words, for the weeks grid.
-    wordsByDay: Object.fromEntries(keys.map((k) => [k, days.get(k)])),
+    // day key -> words, essays included, for the weeks grid.
+    wordsByDay: Object.fromEntries(gridKeys.map((k) => [k, wordsByDay.get(k)])),
+    gridFirst: gridKeys.length ? new Date(dayOf(gridKeys[0])) : null,
+    gridLast: gridKeys.length ? new Date(dayOf(gridKeys.at(-1))) : null,
   };
 };
 
@@ -498,19 +508,19 @@ export const WEEKS_MAX = 19;
 // card's HTML, and the fade hides the cut. `max` narrows the window for a
 // smaller card (a post's cover, POST_WEEKS).
 export const weeksGrid = (stats, max = WEEKS_MAX) => {
-  if (!stats?.first) return null;
-  const floor = weekStart(stats.last.getTime()) - (max + 1) * 7 * DAY_MS;
-  const start = Math.max(stats.first.getTime(), floor);
+  if (!stats?.gridFirst) return null;
+  const floor = weekStart(stats.gridLast.getTime()) - (max + 1) * 7 * DAY_MS;
+  const start = Math.max(stats.gridFirst.getTime(), floor);
   const pad = (new Date(start).getUTCDay() + 6) % 7;
   const cells = Array.from({ length: pad }, () => ({ pad: true }));
-  for (let t = start; t <= stats.last.getTime(); t += DAY_MS) {
+  for (let t = start; t <= stats.gridLast.getTime(); t += DAY_MS) {
     const key = dayKey(new Date(t));
     const words = stats.wordsByDay[key];
     cells.push(words
       ? { on: true, w: (0.35 + (0.65 * (rayHeight(words) - 6)) / 22).toFixed(2), title: `${key} · ${words} words` }
       : { on: false });
   }
-  return { cells, clipped: start > stats.first.getTime() || Math.ceil(cells.length / 7) > max };
+  return { cells, clipped: start > stats.gridFirst.getTime() || Math.ceil(cells.length / 7) > max };
 };
 
 // The weeks grid and the flip card's back as html (2026-11-16), one renderer
@@ -2390,8 +2400,15 @@ export default function (eleventyConfig) {
       // Words and pics in each cited subject's own ## section (2026-12-06),
       // for its card back. Cut at a `---`, as the row is, so an outro after
       // the last section isn't counted to it; headings resolve as above.
+      // An essay about one subject is about it throughout, headings or not,
+      // so all of it counts (2026-12-31); a roundup still credits by section.
       const essaySectionStats = {};
-      for (const { heading, body } of splitSections(e.rawInput)) {
+      if (citedSubjects.length === 1) {
+        essaySectionStats[citedSubjects[0]] = {
+          words: e.rawInput.replace(PIC_RE, " ").split(/\s+/).filter(Boolean).length,
+          pics: countPics(e.rawInput),
+        };
+      } else for (const { heading, body } of splitSections(e.rawInput)) {
         const { slug: s } = resolveHeading(heading);
         if (!s || !citedSubjects.includes(s)) continue;
         const cut = body.findIndex((l) => /^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/.test(l));
