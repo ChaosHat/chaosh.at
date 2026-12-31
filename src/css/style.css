@@ -4473,52 +4473,50 @@ main:focus { outline: none; }
 :is(.frag > .sky-cover, .essay-card).has-back:is(.is-flipped, :focus-visible)::before { display: none; }
 
 /* -------------------------------------------- new year banner (2026-12-31) */
-/* The home page's top, 1 to 14 January (yearBanner, eleventy.config.js). Gold
-   means canon everywhere else; two weeks a year it also means this. The
-   sheet is 340x32 art px at x3, 48 frames and the coda, played three times
-   like a cleared card. CSS MUST AGREE with YEAR_BANNER_W/H. */
+/* A strip across the very top, 1 to 14 January (yearBanner,
+   eleventy.config.js; base.njk). Gold means canon everywhere else; two weeks
+   a year it also means this. The sheet is 640x20 art px at x2, 48 frames and
+   the coda. CSS MUST AGREE with YEAR_BANNER_W/H. */
 .year-banner {
-  --mc: var(--gold);
-  --win-fill-a: 1;
-  --win-frame-a: 1;
-  display: block;
-  margin: 0 0 2rem;
-  color: var(--gold);
-  text-decoration: none;
-  filter: var(--px-keyline);
-}
-.year-banner > .win-in {
+  --words: 250px; /* half the words' width */
   position: relative;
+  z-index: 2;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  height: 96px;
+  gap: 18px;
+  box-sizing: border-box;
+  /* Out of the body's column to the window's edges (cqw as body::before). */
+  width: 100cqw;
+  margin-left: calc(50% - 50cqw);
+  height: 42px;
   overflow: hidden;
-  text-align: center;
-  background: url("/img/aurora/stars.png") repeat, color-mix(in oklab, var(--gold) 9%, var(--night));
+  color: var(--gold);
+  font: 16px/16px var(--pixel);
+  text-decoration: none;
+  background: color-mix(in oklab, var(--gold) 9%, var(--night));
+  border-bottom: 2px solid var(--gold);
 }
-.year-banner > .win-in::before {
+/* The masthead's sky starts under the strip. */
+body:has(> .year-banner) { --sky-top: 42px; }
+@media (min-width: 52rem) { body:has(> .year-banner) { --sky-top: -3px; } } /* -45 + 42 */
+.year-banner::before {
   content: "";
   position: absolute;
-  top: 0;
-  left: 50%;
-  width: 1020px;
-  height: 96px;
-  margin-left: -510px;
-  background: var(--fw) 0 0 / 1020px 4704px no-repeat;
+  inset: 0;
+  background: var(--fw) 50% -1920px / 1280px 1960px repeat-x;
+  /* Dim behind the words, bright either side of them. */
+  mask-image: linear-gradient(to right, #000 calc(50% - var(--words) - 24px), rgb(0 0 0 / 0.15) calc(50% - var(--words)), rgb(0 0 0 / 0.15) calc(50% + var(--words)), #000 calc(50% + var(--words) + 24px));
   image-rendering: pixelated;
-  animation: year-fw 3.84s steps(48) 3 forwards;
 }
-@keyframes year-fw { to { background-position: 0 -4608px; } }
-.year-banner b,
-.year-banner .win-in > span {
+.year-banner.is-live::before { animation: year-fw 3.84s steps(48) 3 forwards; }
+@keyframes year-fw { from { background-position: 50% 0; } to { background-position: 50% -1920px; } }
+.year-banner > * {
   position: relative;
-  text-shadow: 2px 0 var(--night), -2px 0 var(--night), 0 2px var(--night), 0 -2px var(--night), 0 0 12px var(--night);
+  text-shadow: 2px 0 var(--night), -2px 0 var(--night), 0 2px var(--night), 0 -2px var(--night);
 }
-.year-banner b { font: 32px/32px var(--pixel); }
-.year-banner .win-in > span { font: 16px/16px var(--pixel); color: var(--ink); }
-.year-banner:hover .win-in > span { color: var(--gold); }
-@media (max-width: 34rem) { .year-banner b { font: 16px/24px var(--pixel); } .year-banner .win-in > span { font: 8px/12px var(--pixel); } }
-@media (prefers-reduced-motion: reduce) { .year-banner > .win-in::before { animation: none; background-position: 0 -4608px; } }
+.year-banner b { font-weight: 400; }
+.year-banner span { color: var(--ink); }
+.year-banner:hover b { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 34rem) { .year-banner { --words: 122px; } .year-banner span { display: none; } .year-banner b::after { content: " →"; } }
+@media (prefers-reduced-motion: reduce) { .year-banner.is-live::before { animation: none; } }

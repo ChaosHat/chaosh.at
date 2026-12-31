@@ -1883,7 +1883,7 @@ const fwBurst = (kind, cx, cy, C, C2, pale, size, rand) => {
 
 const FW_KINDS = ["peony", "chrys", "ring", "willow", "star", "crossette", "glitter"];
 
-export const fireworksSheet = (seed, fams, { w = FW_W, h = FW_H, frames: F = FW_FRAMES, count = 11 } = {}) => {
+export const fireworksSheet = (seed, fams, { w = FW_W, h = FW_H, frames: F = FW_FRAMES, count = 11, scale = 1 } = {}) => {
   const rand = mulberry32(hashOf(`fireworks:${seed}`));
   const between = (lo, hi) => lo + rand() * (hi - lo);
   const fam = { a: fams.a, b: fams.b };
@@ -1893,7 +1893,7 @@ export const fireworksSheet = (seed, fams, { w = FW_W, h = FW_H, frames: F = FW_
     const t0 = ((Math.floor((k * F) / count + between(-1, 1)) % F) + F) % F;
     const cx = between(8, w - 8);
     const cy = between(7, h * 0.55);
-    const size = kind === "glitter" ? between(2.5, 3.2) : between(2.8, 3.8);
+    const size = scale * (kind === "glitter" ? between(2.5, 3.2) : between(2.8, 3.8));
     const which = rand() < 0.5 ? "a" : "b";
     const C = fam[which];
     const C2 = fam[which === "a" ? "b" : "a"];

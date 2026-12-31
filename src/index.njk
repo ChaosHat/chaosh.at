@@ -21,10 +21,6 @@ eleventyComputed:
 {#- The page's one h1 (2026-11-11): the site name is a wordmark image link in
     the header, so a heading for it is read aloud only. -#}
 <h1 class="sr-only">{{ site.title }}</h1>
-{#- The new year banner (2026-12-31): 1 to 14 January, page 1 only. -#}
-{%- if firstPage %}{% for b in collections.yearBanner %}
-<a class="year-banner win" href="{{ b.url }}" style="--fw:url({{ b.fireworks }})"><span class="win-in"><b>{{ b.year }} year in gaming!</b><span>{{ b.count }} games, one timeline →</span></span></a>
-{% endfor %}{% endif %}
 {#- The rail (2026-11-13, after maggieappleton.com's TOC): the stream's
     entries down the left gutter, each day's date big and its subjects under
     it, sticky, the one you're in lit. Wide screens only (CSS, "the rail");

@@ -79,6 +79,12 @@
     {#- Skip link (2026-11-11): the first Tab stop, drawn only while focused.
         Absolutely positioned either way, so showing it moves nothing. -#}
     <a class="skip-link" href="#main">Skip to content</a>
+    {#- The new year banner (2026-12-31): 1 to 14 January, every page but the
+        one it points at. The fireworks play on the home page only; elsewhere
+        they'd go off over every page someone reads. -#}
+    {%- for b in collections.yearBanner %}{% if page.url != b.url %}
+    <a class="year-banner{% if page.url == "/" %} is-live{% endif %}" href="{{ b.url }}" style="--fw:url({{ b.fireworks }})"><b>{{ b.year }} year in gaming!</b><span>{{ b.count }} games, one timeline →</span></a>
+    {%- endif %}{% endfor %}
     <header class="site-header">
       {#- The name is the site button's wordmark (button.js), not set type:
           CHAOS·HAT with the dot at the word boundary. aria-label carries

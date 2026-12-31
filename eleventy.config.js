@@ -785,10 +785,10 @@ export const countPics = (text) => (String(text ?? "").match(PIC_RE) ?? []).leng
 //   stops    completed/incomplete from the log, shelved from the posts.
 // `days`: day keys; `log`: that subject's entries. -> [{ a, b, days: [key] }]
 // The new year banner: how long it stays up, and its fireworks sheet in art
-// px (x3 on screen; CSS MUST AGREE, "new year banner" in style.css).
+// px (x2 on screen; CSS MUST AGREE, "new year banner" in style.css).
 const YEAR_BANNER_DAYS = 14;
-const YEAR_BANNER_W = 340;
-const YEAR_BANNER_H = 32;
+const YEAR_BANNER_W = 640;
+const YEAR_BANNER_H = 20;
 const FW_GOLD = {
   a: [[255, 255, 255], [255, 246, 214], [255, 226, 150], [245, 200, 107], [214, 156, 66], [150, 98, 40], [84, 52, 28]],
   b: [[255, 255, 255], [255, 232, 204], [255, 196, 132], [240, 150, 84], [196, 102, 58], [132, 64, 42], [74, 38, 30]],
@@ -1670,7 +1670,7 @@ export default function (eleventyConfig) {
       });
     });
   };
-  // The new year banner (2026-12-31): the home page's top, 1 to 14 January,
+  // The new year banner (2026-12-31): a strip over every page, 1 to 14 January,
   // pointing at the year that just ended. It comes and goes by the build's own
   // date, so nobody has to put it up or take it down. Fireworks in gold rather
   // than the night's aurora: one wide sheet, drawn only while it shows.
@@ -1681,7 +1681,7 @@ export default function (eleventyConfig) {
     const page = buildYearPages(api).find((g) => g.yearPage.year === year);
     if (!page) return [];
     const rel = `img/fireworks/year-${year}.png`;
-    const sheet = fireworksSheet(`year-${year}`, FW_GOLD, { w: YEAR_BANNER_W, h: YEAR_BANNER_H, count: 26 });
+    const sheet = fireworksSheet(`year-${year}`, FW_GOLD, { w: YEAR_BANNER_W, h: YEAR_BANNER_H, count: 44, scale: 0.6 });
     skyFiles.set(rel, encodePngIndexed(sheet.px, sheet.w, sheet.h));
     return [{ year, url: page.yearPage.url, count: page.yearPage.count, fireworks: `/${rel}` }];
   });
