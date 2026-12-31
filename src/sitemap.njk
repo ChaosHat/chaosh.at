@@ -37,6 +37,9 @@ eleventyExcludeFromCollections: true
 {%- for g in collections.groupCanonPages %}
 {{ loc(g.urls.canon) -}}
 {%- endfor %}
+{%- for g in collections.yearPages %}
+{{ loc(g.yearPage.url) -}}
+{%- endfor %}
 {%- for g in collections.groupShelfPages %}
 {{ loc(g.urls.shelf) -}}
 {%- endfor %}
