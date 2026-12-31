@@ -686,16 +686,19 @@ export const subjectStream = (fragments, log = [], { replays = [], rating = null
   const runStarts = replays.map(String).filter((r) => /^\d{4}-\d{2}-\d{2}$/.test(r));
   // Shelved and back on come from the posts, not the log (2026-12-27).
   const fromPosts = auto && postStretches(fragDays).length > 0;
-  const isVerdict = (e) => ["completed", "incomplete"].includes(pair(e.status)?.[1]);
+  // `earlier: true`: a finish from before the log, kept as the status only.
+  const isVerdict = (e) => e.earlier !== true && ["completed", "incomplete"].includes(pair(e.status)?.[1]);
   const moves = fromPosts
     ? stretchMoves(fragDays, log.filter(isVerdict).map((e) => ({ k: keyOf(e.date), to: pair(e.status)[1] })), today, {
-      ended: ["completed", "incomplete"].includes(status),
+      // On a replayed game the status is an older finish, so how the last
+      // stretch ended is read from the posts (2026-12-31).
+      ended: ["completed", "incomplete"].includes(status) && !replays.length,
       shelved: log.filter((e) => pair(e.status)?.[1] === "shelved").map((e) => keyOf(e.date)),
     })
       .filter((m) => !(m.status[1] === "active" && runStarts.includes(m.date)))
     : [];
   const events = [
-    ...log.map((e, i) => ({ ...e, status: fromPosts && !isVerdict(e) ? null : e.status, k: keyOf(e.date), i })),
+    ...log.map((e, i) => ({ ...e, status: e.earlier === true || (fromPosts && !isVerdict(e)) ? null : e.status, k: keyOf(e.date), i })),
     ...moves.map((e) => ({ ...e, k: e.date, i: -0.5 })),
     ...runStarts.map((k, i) => ({ k, run: true, i: -1 - i })),
   ].sort((a, b) => (a.k < b.k ? -1 : a.k > b.k ? 1 : a.i - b.i));
@@ -1593,9 +1596,9 @@ export default function (eleventyConfig) {
           const all = subjectStats(s.fragments);
           const log = logBySlug.get(s.slug) ?? [];
           const runsAll = yearRuns(Object.keys(all.wordsByDay), log);
-          const verdicts = log.filter((e) => Array.isArray(e.status) && ["completed", "incomplete"].includes(e.status[1]))
+          const verdicts = log.filter((e) => e.earlier !== true && Array.isArray(e.status) && ["completed", "incomplete"].includes(e.status[1]))
             .map((e) => ({ k: keyOf(e.date), to: String(e.status[1]) }));
-          const ended = ["completed", "incomplete"].includes(s.status);
+          const ended = ["completed", "incomplete"].includes(s.status) && !whole && !split;
           const stopsAll = [...verdicts, ...stretchMoves(Object.keys(all.wordsByDay).sort(), verdicts, today, { ended,
             shelved: log.filter((e) => e.status?.[1] === "shelved").map((e) => keyOf(e.date)) })
             .filter((m) => m.status[1] === "shelved").map((m) => ({ k: m.date, to: "shelved" }))]
@@ -1603,10 +1606,10 @@ export default function (eleventyConfig) {
             .map((e) => ({ k: e.k, cls: e.to, word: STOP[e.to] }));
           // A game the log never saw finish (registered already cleared). Not
           // while its last stretch is still going: that's a replay under way.
-          // Nor on a replay: there the status is an older finish, so the run just ends
-          // unless the log says otherwise (2026-12-31, Twilight Princess).
+          // Nor on a replay (`ended`): there the status is an older finish, and the
+          // posts say how the run went (2026-12-31, Twilight Princess, FFVII).
           const live = runsAll.length && dayOf(today) - dayOf(runsAll.at(-1).b) <= STRETCH_QUIET * DAY_MS;
-          if (!verdicts.length && ended && !whole && !split && runsAll.length && !live) stopsAll.push({ k: runsAll.at(-1).b, cls: s.status, word: STOP[s.status] });
+          if (!verdicts.length && ended && runsAll.length && !live) stopsAll.push({ k: runsAll.at(-1).b, cls: s.status, word: STOP[s.status] });
           const runs = [];
           const stops = [];
           for (const [i, r] of runsAll.entries()) {
