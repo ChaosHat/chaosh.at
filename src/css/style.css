@@ -4471,3 +4471,54 @@ main:focus { outline: none; }
 :is(.frag > .sky-cover, .essay-card).has-back:is(.is-flipped, :focus-visible) { clip-path: none; }
 :is(.frag > .sky-cover, .essay-card).has-back:is(.is-flipped, :focus-visible)::after,
 :is(.frag > .sky-cover, .essay-card).has-back:is(.is-flipped, :focus-visible)::before { display: none; }
+
+/* -------------------------------------------- new year banner (2026-12-31) */
+/* The home page's top, 1 to 14 January (yearBanner, eleventy.config.js). Gold
+   means canon everywhere else; two weeks a year it also means this. The
+   sheet is 340x32 art px at x3, 48 frames and the coda, played three times
+   like a cleared card. CSS MUST AGREE with YEAR_BANNER_W/H. */
+.year-banner {
+  --mc: var(--gold);
+  --win-fill-a: 1;
+  --win-frame-a: 1;
+  display: block;
+  margin: 0 0 2rem;
+  color: var(--gold);
+  text-decoration: none;
+  filter: var(--px-keyline);
+}
+.year-banner > .win-in {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 96px;
+  overflow: hidden;
+  text-align: center;
+  background: url("/img/aurora/stars.png") repeat, color-mix(in oklab, var(--gold) 9%, var(--night));
+}
+.year-banner > .win-in::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1020px;
+  height: 96px;
+  margin-left: -510px;
+  background: var(--fw) 0 0 / 1020px 4704px no-repeat;
+  image-rendering: pixelated;
+  animation: year-fw 3.84s steps(48) 3 forwards;
+}
+@keyframes year-fw { to { background-position: 0 -4608px; } }
+.year-banner b,
+.year-banner .win-in > span {
+  position: relative;
+  text-shadow: 2px 0 var(--night), -2px 0 var(--night), 0 2px var(--night), 0 -2px var(--night), 0 0 12px var(--night);
+}
+.year-banner b { font: 32px/32px var(--pixel); }
+.year-banner .win-in > span { font: 16px/16px var(--pixel); color: var(--ink); }
+.year-banner:hover .win-in > span { color: var(--gold); }
+@media (max-width: 34rem) { .year-banner b { font: 16px/24px var(--pixel); } .year-banner .win-in > span { font: 8px/12px var(--pixel); } }
+@media (prefers-reduced-motion: reduce) { .year-banner > .win-in::before { animation: none; background-position: 0 -4608px; } }
