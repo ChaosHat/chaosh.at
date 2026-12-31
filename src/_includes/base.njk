@@ -83,7 +83,7 @@
         one it points at. The fireworks play on the home page only; elsewhere
         they'd go off over every page someone reads. -#}
     {%- for b in collections.yearBanner %}{% if page.url != b.url %}
-    <a class="year-banner{% if page.url == "/" %} is-live{% endif %}" href="{{ b.url }}" style="--fw:url({{ b.fireworks }})"><b>{{ b.year }} year in gaming!</b><span>{{ b.count }} games, one timeline →</span></a>
+    <a class="year-banner{% if page.url == "/" %} is-live{% endif %}" href="{{ b.url }}" style="--fw:url({{ b.fireworks }})"><span>{{ b.year }} year in gaming timeline →</span></a>
     {%- endif %}{% endfor %}
     <header class="site-header">
       {#- The name is the site button's wordmark (button.js), not set type:

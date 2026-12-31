@@ -4478,13 +4478,12 @@ main:focus { outline: none; }
    a year it also means this. The sheet is 640x20 art px at x2, 48 frames and
    the coda. CSS MUST AGREE with YEAR_BANNER_W/H. */
 .year-banner {
-  --words: 250px; /* half the words' width */
+  --words: 160px; /* half the words' width */
   position: relative;
   z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 18px;
   box-sizing: border-box;
   /* Out of the body's column to the window's edges (cqw as body::before). */
   width: 100cqw;
@@ -4511,12 +4510,10 @@ body:has(> .year-banner) { --sky-top: 42px; }
 }
 .year-banner.is-live::before { animation: year-fw 3.84s steps(48) 3 forwards; }
 @keyframes year-fw { from { background-position: 50% 0; } to { background-position: 50% -1920px; } }
-.year-banner > * {
+.year-banner > span {
   position: relative;
+  white-space: nowrap;
   text-shadow: 2px 0 var(--night), -2px 0 var(--night), 0 2px var(--night), 0 -2px var(--night);
 }
-.year-banner b { font-weight: 400; }
-.year-banner span { color: var(--ink); }
-.year-banner:hover b { text-decoration: underline; text-underline-offset: 4px; }
-@media (max-width: 34rem) { .year-banner { --words: 122px; } .year-banner span { display: none; } .year-banner b::after { content: " →"; } }
+.year-banner:hover > span { text-decoration: underline; text-underline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) { .year-banner.is-live::before { animation: none; } }

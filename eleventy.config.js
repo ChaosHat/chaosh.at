@@ -1683,7 +1683,7 @@ export default function (eleventyConfig) {
     const rel = `img/fireworks/year-${year}.png`;
     const sheet = fireworksSheet(`year-${year}`, FW_GOLD, { w: YEAR_BANNER_W, h: YEAR_BANNER_H, count: 44, scale: 0.6 });
     skyFiles.set(rel, encodePngIndexed(sheet.px, sheet.w, sheet.h));
-    return [{ year, url: page.yearPage.url, count: page.yearPage.count, fireworks: `/${rel}` }];
+    return [{ year, url: page.yearPage.url, fireworks: `/${rel}` }];
   });
 
   eleventyConfig.addCollection("yearPages", buildYearPages);
