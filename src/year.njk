@@ -23,8 +23,10 @@ eleventyComputed:
 {%- set yp = group.yearPage %}
 {%- set L = yp.lines %}
 <header class="tag-head year-head">
-  <h1>{{ yp.year }} in {{ group.label }}</h1>
-  <p class="tag-desc">{{ yp.count }} game{% if yp.count != 1 %}s{% endif %}{% if yp.current %} so far{% endif %}, {{ yp.firsts | length }} first play{% if yp.firsts | length != 1 %}s{% endif %}{% if yp.replays | length %} and {{ yp.replays | length }} replay{% if yp.replays | length != 1 %}s{% endif %}{% endif %}.</p>
+  {#- The blog began in July 2026, so that year alone carries the note. -#}
+  <h1>{{ yp.year }} in {{ group.label }}{% if yp.year == 2026 %}*{% endif %}</h1>
+  {% if yp.year == 2026 %}<p class="year-aside">* I only started the blog midway through the year!</p>{% endif %}
+  <p class="tag-desc">{{ yp.count }} game{% if yp.count != 1 %}s{% endif %} played (not necessarily finished), {{ yp.firsts | length }} new to me</p>
 </header>
 
 <div class="year-views">

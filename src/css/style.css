@@ -4062,6 +4062,14 @@ main:focus { outline: none; }
    wide lanes and a title column on a desktop, narrow lanes and covers only
    on a phone. */
 .year-head { margin-bottom: 1.25rem; }
+/* The title lands on the aurora's bright edge: a hard outline, as the finish
+   card's words over fireworks. */
+.year-head h1 { text-shadow: -2px -2px 0 var(--night), -2px -1px 0 var(--night), -2px 0px 0 var(--night), -2px 1px 0 var(--night), -2px 2px 0 var(--night), -1px -2px 0 var(--night), -1px -1px 0 var(--night), -1px 0px 0 var(--night), -1px 1px 0 var(--night), -1px 2px 0 var(--night), 0px -2px 0 var(--night), 0px -1px 0 var(--night), 0px 1px 0 var(--night), 0px 2px 0 var(--night), 1px -2px 0 var(--night), 1px -1px 0 var(--night), 1px 0px 0 var(--night), 1px 1px 0 var(--night), 1px 2px 0 var(--night), 2px -2px 0 var(--night), 2px -1px 0 var(--night), 2px 0px 0 var(--night), 2px 1px 0 var(--night), 2px 2px 0 var(--night); }
+.year-head .year-aside { margin: 0 0 10px; font: 8px/16px var(--pixel); color: var(--ink); }
+.year-head .year-aside, .year-head .tag-desc { text-shadow: 1px 1px 0 var(--night), -1px 1px 0 var(--night), 1px -1px 0 var(--night), -1px -1px 0 var(--night); }
+/* A rating without an icon left its cell 10px tall and the card's edge cut
+   the word; level with the iconed ones. */
+.year-grid .shelf-card .cell { min-height: 14px; align-items: center; }
 /* Four long words: two by two on a phone, where three across run off it. */
 @media (max-width: 34rem) { .shelf-sort.year-sort > .win-in { display: grid; grid-template-columns: repeat(2, max-content); } }
 .year-views:has(#yv-lines:checked) .year-shelves { display: none; }
