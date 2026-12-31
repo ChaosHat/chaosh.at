@@ -1648,15 +1648,18 @@ export default function (eleventyConfig) {
           return list.map((c) => ({ ...c, oDays: days.get(c), oWords: words.get(c) }));
         };
         // Earlier that year, before there was writing to draw: first_played
-        // says the year, and nothing was written about it then.
+        // (or replays, since 2026-12-31) says the year, and nothing was
+        // written about it then. The head's totals count the pile too.
         const written = new Set(cards.map((c) => c.slug));
-        const pile = g.subjects.filter((s) => Number(s.first_played) === year && !written.has(s.slug))
+        const replayed = (s) => (s.replays ?? []).some((r) => String(r).slice(0, 4) === String(year));
+        const pile = g.subjects.filter((s) => (Number(s.first_played) === year || replayed(s)) && !written.has(s.slug))
           .sort(byTitle);
         // Shaped as its group plus `yearPage`, so the nav (base.njk reads
         // `group.id`) opens the right tab.
         return { ...g, yearPage: {
           year, url: `/${g.id}/${year}/`, current,
-          firsts: shelf("first"), replays: shelf("replay"), count: written.size, pile,
+          firsts: shelf("first"), replays: shelf("replay"), count: new Set([...written, ...pile.map((s) => s.slug)]).size, pile,
+          newCount: new Set([...cards.filter((c) => c.side === "first"), ...pile.filter((s) => !replayed(s))].map((s) => s.slug)).size,
           lines: layout && {
             ...layout,
             games: layout.order.map((slug) => ({ ...bySlug.get(slug), hue: hue.get(slug) })),
