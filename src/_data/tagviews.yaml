@@ -2,6 +2,7 @@ crpg:
   title: CRPG
   members:
     - esoteric-ebb
+    - citizen-sleeper
     - baldurs-gate
     - baldurs-gate-2
     - baldurs-gate-3
@@ -46,6 +47,7 @@ jrpg:
     - trails-in-the-sky-1st-chapter
     - yakuza-like-a-dragon
     - final-fantasy-x
+    - skies-of-arcadia-legends
 atlus:
   title: Atlus
   description: Same DNA and lineage, different titles.
@@ -87,6 +89,7 @@ star-wars:
   members:
     - star-wars-jedi-fallen-order
     - star-wars-zero-company
+    - star-wars-galactic-racer
     - kotor
     - kotor-2
 metroid:

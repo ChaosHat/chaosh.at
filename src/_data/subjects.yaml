@@ -162,6 +162,13 @@ chrono-trigger:
   aliases:
     - chrono
     - ct
+citizen-sleeper:
+  title: Citizen Sleeper
+  category:
+    - games
+  status: backlog
+  status_auto: true
+  released: 2022
 civilization-5:
   title: Sid Meier's Civilization V
   category:
@@ -313,6 +320,7 @@ exodus:
   category:
     - games
   status: backlog
+  status_auto: true
   released: 2027
   aliases:
     - exodus
@@ -406,6 +414,7 @@ final-fantasy-vii:
   category:
     - games
   status: shelved
+  status_auto: true
   rating: loved
   released: 1997
   aliases:
@@ -417,6 +426,7 @@ final-fantasy-vii-rebirth:
   category:
     - games
   status: shelved
+  status_auto: true
   released: 2024
   replays:
     - 2026
@@ -443,6 +453,7 @@ final-fantasy-x:
   category:
     - games
   status: backlog
+  status_auto: true
   released: 2013
   aliases:
     - ffx
@@ -464,6 +475,7 @@ fire-emblem-binding-blade:
   category:
     - games
   status: shelved
+  status_auto: true
   released: 2002
   first_played: 2026
   aliases:
@@ -511,6 +523,7 @@ fire-emblem-fortunes-weave:
   category:
     - games
   status: shelved
+  status_auto: true
   rating: liked
   released: 2026
   first_played: 2026
@@ -921,6 +934,20 @@ persona-5-royal:
   aliases:
     - p5r
     - persona 5 royal
+phoenix-wright-ace-attorney:
+  title: 'Phoenix Wright: Ace Attorney'
+  category:
+    - games
+  status: completed
+  rating: favorite
+  released: 2019
+  replays:
+    - 2026
+  aliases:
+    - phoenix wright
+    - ace attorney
+    - pwaa
+    - aa1
 pokemon-crystal-legacy:
   title: Pokémon Crystal Legacy
   category:
@@ -985,7 +1012,7 @@ pokopia:
   title: Pokémon Pokopia
   category:
     - games
-  status: shelved
+  status: completed
   rating: canon
   released: 2026
   first_played: 2026
@@ -1014,6 +1041,7 @@ prince-of-persia-the-lost-crown:
   category:
     - games
   status: shelved
+  status_auto: true
   rating: liked
   released: 2024
   aliases:
@@ -1029,6 +1057,19 @@ sea-of-stars:
   released: 2023
   aliases:
     - sos
+skies-of-arcadia-legends:
+  title: Skies of Arcadia Legends
+  category:
+    - games
+  status: backlog
+  status_auto: true
+  released: 2003
+  first_played: 2026
+  aliases:
+    - skies of arcadia
+    - 'skies of arcadia: legends'
+    - skies
+    - soal
 skyrim:
   title: 'The Elder Scrolls V: Skyrim'
   category:
@@ -1079,6 +1120,18 @@ split-fiction:
   status: incomplete
   rating: liked*
   released: 2025
+star-wars-galactic-racer:
+  title: 'Star Wars: Galactic Racer'
+  category:
+    - games
+  status: backlog
+  status_auto: true
+  released: 2026
+  first_played: 2026
+  aliases:
+    - star wars galactic racer
+    - galactic racer
+    - swgr
 star-wars-jedi-fallen-order:
   title: 'STAR WARS Jedi: Fallen Order'
   category:
@@ -1325,7 +1378,7 @@ yggdra-union:
   title: Yggdra Union
   category:
     - games
-  status: shelved
+  status: incomplete
   rating: disliked
   released: 2006
   aliases:
@@ -1685,7 +1738,8 @@ avengers-doomsday:
   title: 'Avengers: Doomsday'
   category:
     - movies
-  status: backlog
+  status: completed
+  rating: disliked
   aliases:
     - 'avengers: doomsday'
     - avengers doomsday
@@ -2144,6 +2198,12 @@ the-legend-of-korra:
     - korra
     - lok
     - atlok
+yellowjackets:
+  title: Yellowjackets
+  category:
+    - shows
+  status: backlog
+  status_auto: true
 bad-blood:
   title: Bad Blood
   category:
@@ -2167,6 +2227,7 @@ the-agi-chronicles:
   category:
     - books
   status: backlog
+  status_auto: true
   released: 2026
   aliases:
     - the agi chronicles
