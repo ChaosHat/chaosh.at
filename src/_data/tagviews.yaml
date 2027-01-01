@@ -84,6 +84,7 @@ tactics:
     - fire-emblem-engage
     - fire-emblem-binding-blade
     - yggdra-union
+    - mewgenics
 star-wars:
   title: Star Wars
   members:
@@ -189,6 +190,7 @@ mario:
     - paper-mario-the-thousand-year-door
     - super-mariomon
     - super-mario-rpg
+    - mario-golf-advance-tour
 fallout:
   title: Fallout
   members:

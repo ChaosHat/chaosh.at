@@ -8,6 +8,8 @@
 # `timeline: false` on a status entry keeps the active stretch that entry
 # opens or closes off the year page's timeline (a per-run opt-out; the game
 # stays on the year's shelves, and nothing else reads the key).
+# `earlier: true` on a status entry says the finish happened before this log (a
+# replayed game put back to completed): it records the status, draws nothing.
 # Backfilled 2026-11-14 from the site repo's subjects.yaml history (statuses
 # from 2026-08-10, ratings from 2026-10-22) and the retired canon_log.yaml.
 - date: 2026-08-10
@@ -433,3 +435,13 @@
   slug: avengers-doomsday
   status: [backlog, completed]
   rating: [null, disliked]
+- date: 2026-12-31
+  slug: final-fantasy-vii
+  status: [shelved, completed]
+  earlier: true
+- date: 2026-12-31
+  slug: monster-hunter-stories-3
+  status: [incomplete, shelved]
+- date: 2026-12-31
+  slug: monster-hunter-wilds
+  status: [shelved, completed]

@@ -223,6 +223,8 @@ diablo-iv:
   rating: liked
   released: 2023
   first_played: 2023
+  replays:
+    - 2026
   aliases:
     - d4
     - diablo 4
@@ -233,6 +235,7 @@ dispatch:
   status: completed
   rating: favorite
   released: 2025
+  first_played: 2026
   aliases:
     - dispatch
 donkey-kong-bananza:
@@ -290,6 +293,7 @@ dragon-warrior-monsters-2:
   status: incomplete
   rating: liked*
   released: 2001
+  first_played: 2026
   aliases:
     - dwm2
     - dragon warrior monsters 2
@@ -374,6 +378,8 @@ final-fantasy-iv:
   status: incomplete
   rating: disliked
   released: 2023
+  replays:
+    - 2026
   aliases:
     - ffiv
     - ff4
@@ -385,6 +391,7 @@ final-fantasy-resonance:
   status: completed
   rating: loved
   released: 2026
+  first_played: 2026
   aliases:
     - ffr
     - ffresonance
@@ -405,6 +412,8 @@ final-fantasy-vi:
   status: incomplete
   rating: disliked
   released: 1994
+  replays:
+    - 2026
   aliases:
     - ffvi
     - ff6
@@ -413,10 +422,11 @@ final-fantasy-vii:
   title: Final Fantasy VII
   category:
     - games
-  status: shelved
-  status_auto: true
+  status: completed
   rating: loved
   released: 1997
+  replays:
+    - 2026
   aliases:
     - ff7
     - ffvii
@@ -455,6 +465,8 @@ final-fantasy-x:
   status: backlog
   status_auto: true
   released: 2013
+  replays:
+    - 2026
   aliases:
     - ffx
     - ff10
@@ -466,6 +478,8 @@ fire-emblem-awakening:
   status: completed
   rating: canon
   released: 2012
+  replays:
+    - 2026
   aliases:
     - awakening
     - fe awakening
@@ -514,6 +528,8 @@ fire-emblem-fates-conquest:
   status: completed
   rating: liked
   released: 2015
+  replays:
+    - 2026
   aliases:
     - conquest
     - fates conquest
@@ -539,6 +555,8 @@ fire-emblem-path-of-radiance:
   status: incomplete
   rating: liked
   released: 2005
+  replays:
+    - 2026
   aliases:
     - path of radiance
     - por
@@ -562,6 +580,8 @@ fire-emblem-three-houses:
   rating: favorite
   released: 2019
   first_played: 2019
+  replays:
+    - 2026
   aliases:
     - three houses
     - fe3h
@@ -595,6 +615,8 @@ hollow-knight:
     - games
   status: incomplete
   released: 2017
+  replays:
+    - 2026
   aliases:
     - hk
 horizon-forbidden-west:
@@ -673,11 +695,22 @@ lufia-2:
   status: incomplete
   rating: liked*
   released: 1995
+  first_played: 2026
   aliases:
     - lufia 2
     - lufia ii
     - lufia2
     - rise of the sinistrals
+mario-golf-advance-tour:
+  title: 'Mario Golf: Advance Tour'
+  category:
+    - games
+  status: incomplete
+  released: 2004
+  first_played: 2026
+  aliases:
+    - mario golf
+    - advance tour
 mario-kart-world:
   title: Mario Kart World
   category:
@@ -717,6 +750,8 @@ mass-effect-andromeda:
   status: incomplete
   rating: liked
   released: 2017
+  replays:
+    - 2026
   aliases:
     - andromeda
     - mea
@@ -727,6 +762,8 @@ mass-effect-legendary-edition:
   status: completed
   rating: favorite
   released: 2021
+  replays:
+    - 2026
   aliases:
     - mass effect
     - mele
@@ -748,6 +785,7 @@ metaphor-refantazio:
   status: completed
   rating: loved
   released: 2024
+  first_played: 2026
   aliases:
     - metaphor refantazio
 metroid-dread:
@@ -757,6 +795,8 @@ metroid-dread:
   status: completed
   rating: canon
   released: 2021
+  replays:
+    - 2026
   aliases:
     - dread
     - metroid dread
@@ -804,6 +844,13 @@ metroid-zero-mission:
     - zero mission
     - metroid zero mission
     - mzm
+mewgenics:
+  title: Mewgenics
+  category:
+    - games
+  status: incomplete
+  released: 2026
+  first_played: 2026
 mina-the-hollower:
   title: Mina the Hollower
   category:
@@ -829,8 +876,9 @@ monster-hunter-stories-3:
   title: 'Monster Hunter Stories 3: Twisted Reflection'
   category:
     - games
-  status: incomplete
+  status: shelved
   released: 2026
+  first_played: 2026
   aliases:
     - mhs3
     - stories 3
@@ -840,10 +888,12 @@ monster-hunter-wilds:
   title: Monster Hunter Wilds
   category:
     - games
-  status: shelved
+  status: completed
   rating: loved
   released: 2025
   first_played: 2025
+  replays:
+    - 2026
   aliases:
     - wilds
     - mh wilds
@@ -876,6 +926,7 @@ nintendo-switch-sports-resort:
   status: completed
   rating: liked
   released: 2026
+  first_played: 2026
   aliases:
     - switch sports resort
     - nssr
@@ -938,7 +989,9 @@ phoenix-wright-ace-attorney:
   title: 'Phoenix Wright: Ace Attorney'
   category:
     - games
-  status: completed
+  status: active
+  status_auto: true
+  status_own: completed
   rating: favorite
   released: 2019
   replays:
@@ -1044,6 +1097,8 @@ prince-of-persia-the-lost-crown:
   status_auto: true
   rating: liked
   released: 2024
+  replays:
+    - 2026
   aliases:
     - lost crown
     - prince of persia the lost crown
@@ -1120,6 +1175,7 @@ split-fiction:
   status: incomplete
   rating: liked*
   released: 2025
+  first_played: 2026
 star-wars-galactic-racer:
   title: 'Star Wars: Galactic Racer'
   category:
@@ -1139,6 +1195,8 @@ star-wars-jedi-fallen-order:
   status: incomplete
   rating: liked*
   released: 2019
+  replays:
+    - 2026
   aliases:
     - swjfo
     - fallen order
@@ -1221,6 +1279,7 @@ super-mario-wonder:
   status: incomplete
   rating: liked
   released: 2023
+  first_played: 2026
   aliases:
     - wonder
     - super mario wonder
@@ -1242,6 +1301,7 @@ super-mariomon:
   status: incomplete
   rating: liked*
   released: 2025
+  first_played: 2026
   aliases:
     - mariomon
 super-metroid:
@@ -1285,6 +1345,7 @@ trails-in-the-sky-1st-chapter:
     - games
   status: incomplete
   released: 2025
+  first_played: 2026
   aliases:
     - trails in the sky
     - trails sky
@@ -1296,6 +1357,7 @@ triangle-strategy:
   status: incomplete
   rating: liked
   released: 2022
+  first_played: 2026
   aliases:
     - triangle strat
 two-point-museum:
@@ -1305,6 +1367,7 @@ two-point-museum:
   status: completed
   rating: loved
   released: 2025
+  first_played: 2026
   aliases:
     - tpm
     - two point
@@ -1324,6 +1387,8 @@ warcraft-3:
   status: completed
   rating: favorite
   released: 2002
+  replays:
+    - 2026
   aliases:
     - wc3
     - warcraft 3
@@ -1347,6 +1412,7 @@ world-of-warcraft-playerbots:
     - games
   status: incomplete
   rating: liked*
+  first_played: 2026
   aliases:
     - wow
     - wow playerbots
@@ -1370,6 +1436,7 @@ yakuza-like-a-dragon:
   status: completed
   rating: canon
   released: 2020
+  first_played: 2026
   aliases:
     - yakuza 7
     - ylad
@@ -1381,6 +1448,7 @@ yggdra-union:
   status: incomplete
   rating: disliked
   released: 2006
+  first_played: 2026
   aliases:
     - yggdra union
     - yggdra
@@ -1391,6 +1459,8 @@ zelda-a-link-between-worlds:
   status: completed
   rating: liked
   released: 2013
+  replays:
+    - 2026
   aliases:
     - link between worlds
     - albw
@@ -1474,9 +1544,13 @@ zelda-twilight-princess:
   title: 'The Legend of Zelda: Twilight Princess'
   category:
     - games
-  status: completed
+  status: active
+  status_auto: true
+  status_own: completed
   rating: liked
   released: 2006
+  replays:
+    - 2026
   aliases:
     - twilight princess
     - tp
