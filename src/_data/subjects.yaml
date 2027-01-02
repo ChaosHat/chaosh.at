@@ -989,9 +989,7 @@ phoenix-wright-ace-attorney:
   title: 'Phoenix Wright: Ace Attorney'
   category:
     - games
-  status: active
-  status_auto: true
-  status_own: completed
+  status: completed
   rating: favorite
   released: 2019
   replays:
